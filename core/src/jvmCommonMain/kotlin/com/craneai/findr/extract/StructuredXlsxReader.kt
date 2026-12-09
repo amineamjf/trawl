@@ -54,10 +54,11 @@ object StructuredXlsxReader {
       if (!archive.has("xl/workbook.xml")) throw IOException("not an XLSX workbook")
       val rels = readRelationships(archive, newParser)
       val sheets = readSheets(archive, newParser, rels)
-      val shared = readSharedStrings(archive, newParser, tick)
+      val sharedResult = readSharedStrings(archive, newParser, tick)
+      val shared = sharedResult.first
       var cellCount = 0
       var charCount = 0
-      var truncated = false
+      var truncated = sharedResult.second
       val output = ArrayList<StructuredXlsxSheet>()
 
       for ((sheetIndex, sheet) in sheets.withIndex()) {
@@ -218,8 +219,9 @@ object StructuredXlsxReader {
     archive: Archive,
     newParser: () -> XmlPullParser,
     tick: () -> Unit,
-  ): List<String> {
+  ): Pair<List<String>, Boolean> {
     val strings = ArrayList<String>()
+    var truncated = false
     parse(archive, "xl/sharedStrings.xml", newParser) { p ->
       val value = StringBuilder()
       var inString = false
@@ -228,7 +230,7 @@ object StructuredXlsxReader {
       var totalChars = 0
       var events = 0
       var event = p.eventType
-      while (event != END_DOCUMENT && totalChars <= ExtractLimits.MAX_SHARED_STRING_CHARS) {
+      while (event != END_DOCUMENT && !truncated) {
         if ((++events and 0x3FF) == 0) tick()
         when (event) {
           START_TAG -> when (localName(p.name)) {
@@ -242,15 +244,22 @@ object StructuredXlsxReader {
             "si" -> {
               inString = false
               totalChars += value.length
-              strings.add(if (totalChars <= ExtractLimits.MAX_SHARED_STRING_CHARS) value.toString() else "")
+              strings.add(value.toString())
+              if (totalChars >= ExtractLimits.MAX_SHARED_STRING_CHARS) truncated = true
             }
           }
-          TEXT -> if (inText && totalChars <= ExtractLimits.MAX_SHARED_STRING_CHARS) value.append(p.text)
+          TEXT -> if (inText) {
+            if (totalChars + value.length + p.text.length > ExtractLimits.MAX_SHARED_STRING_CHARS) {
+              truncated = true
+            } else {
+              value.append(p.text)
+            }
+          }
         }
         event = p.next()
       }
     }
-    return strings
+    return strings to truncated
   }
 
   private fun <T> parse(
