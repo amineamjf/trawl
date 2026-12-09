@@ -47,6 +47,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.rounded.FileOpen
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
@@ -155,6 +156,7 @@ fun SearchScreen(
   onOpenSettings: () -> Unit,
   onAllowAccess: () -> Unit,
   onRequestNotifications: () -> Unit = {},
+  onOpenMeterDatabase: () -> Unit = {},
 ) {
   val state by searchViewModel.state.collectAsStateWithLifecycle()
   // The status is NOT collected here. It re-emits every couple of seconds while the worker runs, and a collector at this
@@ -288,7 +290,7 @@ fun SearchScreen(
         onSelectAll = searchViewModel::selectAll,
         onExit = searchViewModel::clearSelection,
       )
-    } else if (!short) Header(onOpenSettings, Modifier.sunContentWidth().statusBarsPadding())
+    } else if (!short) Header(onOpenSettings, onOpenMeterDatabase, Modifier.sunContentWidth().statusBarsPadding())
     // Home shows at most one card above the meter (crash report, missing access, models, pause note, notification question),
     // and a short strip instead of a full card on a wide, short or large-text window, so the results always keep their room.
     val searchingNow = state.query.isNotBlank()
@@ -333,7 +335,7 @@ fun SearchScreen(
         Column(Modifier.sunContentWidth()) {
           // Wide enough: the wordmark, the meter and Settings share one line. Narrower (or choosing files, when the bar above
           // already says so), the header and the meter stack as they do on a phone.
-          if (!selecting) ShortHeader(onOpenSettings, if (ShortWindow.mergedHeader(widthDp) && access.allFiles) meter else null)
+          if (!selecting) ShortHeader(onOpenSettings, onOpenMeterDatabase, if (ShortWindow.mergedHeader(widthDp) && access.allFiles) meter else null)
           homeCards()
           if (selecting || !ShortWindow.mergedHeader(widthDp)) meter(meterPadding)
           sensitiveChip()
@@ -550,13 +552,16 @@ private fun EmptyHome(indexViewModel: IndexViewModel, scrolls: Boolean = true) {
 
 /** The wordmark, and Settings as an icon with its word (every icon has its word). */
 @Composable
-private fun Header(onOpenSettings: () -> Unit, modifier: Modifier = Modifier) {
+private fun Header(onOpenSettings: () -> Unit, onOpenMeterDatabase: () -> Unit, modifier: Modifier = Modifier) {
   val settings = stringResource(R.string.search_settings)
+  val meterDb = stringResource(R.string.meter_db_short)
+  val meterDbDescription = stringResource(R.string.meter_db_title)
   Row(
     modifier.fillMaxWidth().padding(start = Sun.Gutter, end = Sun.S8, top = Sun.S4),
     verticalAlignment = Alignment.CenterVertically,
   ) {
     Wordmark(Modifier.weight(1f))
+    SunIconAction(Icons.Rounded.FileOpen, meterDb, meterDbDescription, onOpenMeterDatabase, showWord = false)
     SunIconAction(Icons.Outlined.Settings, settings, settings, onOpenSettings)
   }
 }
@@ -566,14 +571,17 @@ private fun Header(onOpenSettings: () -> Unit, modifier: Modifier = Modifier) {
  * in the list, so it scrolls away). Without a [meter] (narrow window, no access) the space between is empty, as in [Header].
  */
 @Composable
-private fun ShortHeader(onOpenSettings: () -> Unit, meter: (@Composable (Modifier) -> Unit)?) {
+private fun ShortHeader(onOpenSettings: () -> Unit, onOpenMeterDatabase: () -> Unit, meter: (@Composable (Modifier) -> Unit)?) {
   val settings = stringResource(R.string.search_settings)
+  val meterDb = stringResource(R.string.meter_db_short)
+  val meterDbDescription = stringResource(R.string.meter_db_title)
   Row(
     Modifier.fillMaxWidth().padding(start = Sun.Gutter, end = Sun.S8, top = Sun.S4),
     verticalAlignment = Alignment.CenterVertically,
   ) {
     Wordmark()
     if (meter != null) meter(Modifier.weight(1f).padding(horizontal = Sun.S16)) else Spacer(Modifier.weight(1f))
+    SunIconAction(Icons.Rounded.FileOpen, meterDb, meterDbDescription, onOpenMeterDatabase, showWord = false)
     SunIconAction(Icons.Outlined.Settings, settings, settings, onOpenSettings)
   }
 }
