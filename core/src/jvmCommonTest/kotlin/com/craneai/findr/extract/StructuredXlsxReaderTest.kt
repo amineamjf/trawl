@@ -55,8 +55,8 @@ class StructuredXlsxReaderTest {
 
   @Test fun streamsRowsWithoutRetainingTheWorkbookInMemory() {
     val file = workbook(
-      """<row><c r="A1" t="s"><v>0</v></c></row>
-        <row><c r="A3" t="s"><v>2</v></c></row>""",
+      """<row r="1"><c r="A1" t="s"><v>0</v></c></row>
+        <row r="3"><c r="A3" t="s"><v>2</v></c></row>""",
     )
     val streamed = ArrayList<Pair<String, StructuredXlsxRow>>()
 
