@@ -1,8 +1,7 @@
 package com.craneai.findr.meter
 
-import android.app.Application
 import android.net.Uri
-import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,8 +17,7 @@ data class MeterDatabaseUiState(
   val error: String? = null,
 )
 
-class MeterDatabaseViewModel(app: Application) : AndroidViewModel(app) {
-  private val repository = MeterDatabaseRepository(app)
+class MeterDatabaseViewModel(private val repository: MeterDatabaseRepository) : ViewModel() {
   private val _state = MutableStateFlow(MeterDatabaseUiState())
   val state: StateFlow<MeterDatabaseUiState> = _state
 
@@ -36,11 +34,6 @@ class MeterDatabaseViewModel(app: Application) : AndroidViewModel(app) {
         _state.value = _state.value.copy(importing = false, error = t.message ?: "Import failed")
       }
     }
-  }
-
-  override fun onCleared() {
-    repository.close()
-    super.onCleared()
   }
 
   fun search(columnName: String, value: String) {
