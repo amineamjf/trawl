@@ -64,6 +64,7 @@ object StructuredXlsxReader {
         val rows = ArrayList<StructuredXlsxRow>()
         parse(archive, part, newParser) { parser ->
           var rowNumber = 0
+          var inferredRowNumber = 0
           var currentCells = ArrayList<StructuredXlsxCell>()
           var inCell = false
           var cellAddress = ""
@@ -83,7 +84,8 @@ object StructuredXlsxReader {
             when (event) {
               START_TAG -> when (localName(parser.name)) {
                 "row" -> {
-                  rowNumber = parser.getAttributeValue(null, "r")?.toIntOrNull() ?: (rows.size + 1)
+                  inferredRowNumber++
+                  rowNumber = parser.getAttributeValue(null, "r")?.toIntOrNull() ?: inferredRowNumber
                   currentCells = ArrayList()
                   rowEmitted = false
                 }
