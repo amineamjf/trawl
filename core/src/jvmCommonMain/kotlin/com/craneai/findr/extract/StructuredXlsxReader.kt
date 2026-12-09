@@ -234,7 +234,14 @@ object StructuredXlsxReader {
         if ((++events and 0x3FF) == 0) tick()
         when (event) {
           START_TAG -> when (localName(p.name)) {
-            "si" -> { inString = true; value.setLength(0) }
+            "si" -> {
+              if (totalChars >= ExtractLimits.MAX_SHARED_STRING_CHARS) {
+                truncated = true
+              } else {
+                inString = true
+                value.setLength(0)
+              }
+            }
             "t" -> if (inString && phoneticDepth == 0) inText = true
             "rPh" -> phoneticDepth++
           }
@@ -245,7 +252,6 @@ object StructuredXlsxReader {
               inString = false
               totalChars += value.length
               strings.add(value.toString())
-              if (totalChars >= ExtractLimits.MAX_SHARED_STRING_CHARS) truncated = true
             }
           }
           TEXT -> if (inText) {
