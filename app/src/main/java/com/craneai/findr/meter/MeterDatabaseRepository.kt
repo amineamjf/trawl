@@ -48,8 +48,9 @@ class MeterDatabaseRepository(private val context: Context) {
 
   suspend fun searchRows(columnName: String, value: String): List<MeterRowRecord> = withContext(Dispatchers.IO) {
     mutex.withLock {
-      val db = database ?: return@withLock emptyList()
-      MeterWorkbookStore(db).searchRowsExact(columnName, value)
+      val store = MeterWorkbookStore(openDatabase())
+      store.ensureSchema()
+      store.searchRowsExact(columnName, value)
     }
   }
 
