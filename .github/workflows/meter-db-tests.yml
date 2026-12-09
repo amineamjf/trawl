@@ -1,4 +1,4 @@
-name: Meter DB JVM tests
+name: Meter DB and app tests
 
 on:
   push:
@@ -6,6 +6,7 @@ on:
       - amin-meter-db
     paths:
       - "core/**"
+      - "app/**"
       - "gradle/**"
       - "gradlew"
       - "gradle.properties"
@@ -22,8 +23,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  core-jvm-tests:
-    name: Core JVM tests
+  project-tests:
+    name: Core and Android app unit tests
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -41,7 +42,7 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Run core JVM tests
+      - name: Run core and Android app unit tests
         run: |
           chmod +x ./gradlew
-          ./gradlew :core:jvmTest --no-daemon --stacktrace
+          ./gradlew :core:jvmTest :app:testFullDebugUnitTest --no-daemon --stacktrace
