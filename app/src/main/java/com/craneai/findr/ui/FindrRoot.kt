@@ -41,6 +41,8 @@ import com.craneai.findr.ui.index.IndexViewModel
 import com.craneai.findr.ui.onboarding.OnboardingScreen
 import com.craneai.findr.ui.search.SearchScreen
 import com.craneai.findr.ui.search.SearchViewModel
+import com.craneai.findr.meter.MeterDatabaseScreen
+import com.craneai.findr.meter.MeterDatabaseViewModel
 import com.craneai.findr.ui.settings.LicencesScreen
 import com.craneai.findr.ui.settings.SettingsScreen
 import com.craneai.findr.ui.theme.LocalReduceMotion
@@ -54,6 +56,7 @@ private object Routes {
   const val HOME = "home"
   const val SETTINGS = "settings"
   const val LICENCES = "licences"
+  const val METER_DATABASE = "meter-database"
 }
 
 /** Opens the "All files access" switch for this app, or the generic list if this phone has no per-app page. */
@@ -160,6 +163,7 @@ fun FindrRoot(appViewModel: AppViewModel, factory: ViewModelProvider.Factory) {
             deliveryViewModel = deliveryViewModel,
             access = access,
             onOpenSettings = { navController.goOnce(Routes.SETTINGS) },
+            onOpenMeterDatabase = { navController.goOnce(Routes.METER_DATABASE) },
             onAllowAccess = { context.openAllFilesSettings() },
             // Asked after the first search, when it means something (onboarding v2), not during setup.
             onRequestNotifications = {
@@ -167,6 +171,10 @@ fun FindrRoot(appViewModel: AppViewModel, factory: ViewModelProvider.Factory) {
             },
           )
         }
+      }
+      composable(Routes.METER_DATABASE) {
+        val meterViewModel: MeterDatabaseViewModel = viewModel(factory = factory)
+        MeterDatabaseScreen(viewModel = meterViewModel, onBack = { navController.backOnce() })
       }
       composable(Routes.SETTINGS) {
         val indexViewModel: IndexViewModel = viewModel(factory = factory)
