@@ -41,6 +41,7 @@ object StructuredXlsxReader {
     maxCells: Int = ExtractLimits.MAX_CELLS,
     maxChars: Int = ExtractLimits.TABULAR_MAX_CHARS,
     collectRows: Boolean = true,
+    onSheet: ((sheetName: String, ordinal: Int) -> Unit)? = null,
     onRow: ((sheetName: String, row: StructuredXlsxRow) -> Unit)? = null,
   ): StructuredXlsxWorkbook {
     require(maxCells > 0) { "maxCells must be positive" }
@@ -59,7 +60,9 @@ object StructuredXlsxReader {
       var truncated = false
       val output = ArrayList<StructuredXlsxSheet>()
 
-      for ((sheetName, part) in sheets) {
+      for ((sheetIndex, sheet) in sheets.withIndex()) {
+        val (sheetName, part) = sheet
+        onSheet?.invoke(sheetName, sheetIndex)
         tick()
         val rows = ArrayList<StructuredXlsxRow>()
         parse(archive, part, newParser) { parser ->
