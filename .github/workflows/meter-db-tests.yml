@@ -45,4 +45,4 @@ jobs:
       - name: Run core and Android app unit tests
         run: |
           chmod +x ./gradlew
-          ./gradlew :core:jvmTest :app:testFullDebugUnitTest --no-daemon --stacktrace
+          ./gradlew :core:jvmTest :app:testGoDebugUnitTest --no-daemon --stacktrace
