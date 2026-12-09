@@ -349,4 +349,27 @@
   <string name="licences_show">Show full text</string>
   <string name="licences_hide">Hide full text</string>
   <string name="settings_close">Close</string>
+
+  <!-- Local meter workbook database -->
+  <string name="meter_db_short">Excel</string>
+  <string name="meter_db_back">Back</string>
+  <string name="meter_db_title">Meter database</string>
+  <string name="meter_db_intro">A separate, on-device database for structured electricity-meter workbooks. Your original Excel files are never changed.</string>
+  <string name="meter_db_import_title">Import an Excel workbook</string>
+  <string name="meter_db_import_hint">Choose an .xlsx file from your phone. Files up to 100 MB are supported. Importing copies the data into a separate local database.</string>
+  <string name="meter_db_choose_file">Choose XLSX file</string>
+  <string name="meter_db_importing">Reading workbook and saving rows…</string>
+  <string name="meter_db_import_complete">%1$s imported · %2$d rows · %3$d cells</string>
+  <string name="meter_db_import_partial">%1$s imported partially · %2$d rows · %3$d cells. A safety limit was reached.</string>
+  <string name="meter_db_search_title">Find a meter record</string>
+  <string name="meter_db_search_hint">Enter the exact column heading and value. The result shows the full matching row and its source location.</string>
+  <string name="meter_db_column_label">Column heading (for example: Contract)</string>
+  <string name="meter_db_value_label">Exact value</string>
+  <string name="meter_db_search_action">Search records</string>
+  <string name="meter_db_match_count">Matches: %1$d</string>
+  <string name="meter_db_record_location">%1$s · %2$s · row %3$d</string>
+  <string name="meter_db_cell_value">%1$s: %2$s</string>
+  <string name="meter_db_no_matches">No exact match was found.</string>
+  <string name="meter_db_error">%1$s</string>
+
 </resources>
