@@ -8,7 +8,6 @@ import org.xmlpull.v1.XmlPullParser.END_DOCUMENT
 import org.xmlpull.v1.XmlPullParser.END_TAG
 import org.xmlpull.v1.XmlPullParser.START_TAG
 import org.xmlpull.v1.XmlPullParser.TEXT
-import org.xmlpull.v1.XmlPullParserException
 
 /** One cell as stored in an XLSX worksheet. [rawValue] is the XML value; [value] resolves shared/inline strings. */
 data class StructuredXlsxCell(
@@ -79,7 +78,7 @@ object StructuredXlsxReader {
           while (event != END_DOCUMENT && !truncated) {
             if ((++events and 0x3FF) == 0) tick()
             when (event) {
-              START_TAG -> when (OfficeText.localName(parser.name)) {
+              START_TAG -> when (localName(parser.name)) {
                 "row" -> {
                   rowNumber = parser.getAttributeValue(null, "r")?.toIntOrNull() ?: (rows.size + 1)
                   currentCells = ArrayList()
@@ -96,7 +95,7 @@ object StructuredXlsxReader {
                 "is" -> if (inCell) inlineDepth++
                 "t" -> if (inCell && inlineDepth > 0) inInlineText = true
               }
-              END_TAG -> when (OfficeText.localName(parser.name)) {
+              END_TAG -> when (localName(parser.name)) {
                 "v" -> inValue = false
                 "f" -> inFormula = false
                 "t" -> inInlineText = false
@@ -155,7 +154,7 @@ object StructuredXlsxReader {
     parse(archive, "xl/_rels/workbook.xml.rels", newParser) { p ->
       var event = p.eventType
       while (event != END_DOCUMENT) {
-        if (event == START_TAG && OfficeText.localName(p.name) == "Relationship" &&
+        if (event == START_TAG && localName(p.name) == "Relationship" &&
           p.getAttributeValue(null, "TargetMode") != "External"
         ) {
           val id = p.getAttributeValue(null, "Id")
@@ -179,11 +178,9 @@ object StructuredXlsxReader {
     parse(archive, "xl/workbook.xml", newParser) { p ->
       var event = p.eventType
       while (event != END_DOCUMENT) {
-        if (event == START_TAG && OfficeText.localName(p.name) == "sheet") {
+        if (event == START_TAG && localName(p.name) == "sheet") {
           val name = p.getAttributeValue(null, "name").orEmpty()
-          val id = (0 until p.attributeCount).firstNotNullOfOrNull { i ->
-            if (OfficeText.localName(p.getAttributeName(i)) == "id" && p.getAttributeName(i).contains(':')) p.getAttributeValue(i) else null
-          }
+          val id = p.relId()
           val part = id?.let { relationships[it] }
           if (part != null && archive.has(part)) result.add(name to part)
         }
@@ -214,12 +211,12 @@ object StructuredXlsxReader {
       while (event != END_DOCUMENT && totalChars <= ExtractLimits.MAX_SHARED_STRING_CHARS) {
         if ((++events and 0x3FF) == 0) tick()
         when (event) {
-          START_TAG -> when (OfficeText.localName(p.name)) {
+          START_TAG -> when (localName(p.name)) {
             "si" -> { inString = true; value.setLength(0) }
             "t" -> if (inString && phoneticDepth == 0) inText = true
             "rPh" -> phoneticDepth++
           }
-          END_TAG -> when (OfficeText.localName(p.name)) {
+          END_TAG -> when (localName(p.name)) {
             "t" -> inText = false
             "rPh" -> phoneticDepth--
             "si" -> {
