@@ -4,13 +4,14 @@ import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
 import android.util.Xml
-import com.craneai.findr.extract.StructuredXlsxReader
 import com.craneai.findr.index.Db
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -28,6 +29,7 @@ class MeterDatabaseRepository(private val context: Context) {
   suspend fun import(uri: Uri): MeterImportResult = withContext(Dispatchers.IO) {
     mutex.withLock {
       val name = displayName(uri)
+      val coroutineContext = currentCoroutineContext()
       val temp = File.createTempFile("meter-import-", ".xlsx", context.cacheDir)
       try {
         copyToTemp(uri, temp)
@@ -36,6 +38,7 @@ class MeterDatabaseRepository(private val context: Context) {
           sourceKey = uri.toString(),
           sourceName = name,
           newParser = { Xml.newPullParser() },
+          tick = { coroutineContext.ensureActive() },
         )
       } finally {
         temp.delete()
@@ -48,6 +51,11 @@ class MeterDatabaseRepository(private val context: Context) {
       val db = database ?: return@withLock emptyList()
       MeterWorkbookStore(db).searchRowsExact(columnName, value)
     }
+  }
+
+  fun close() {
+    database?.close()
+    database = null
   }
 
   private fun openDatabase(): Db {
