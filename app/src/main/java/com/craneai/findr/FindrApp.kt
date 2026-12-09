@@ -8,12 +8,16 @@ import com.craneai.findr.core.BuildFlags
 import com.craneai.findr.core.LogSinks
 import com.craneai.findr.core.SearchEngine
 import com.craneai.findr.privacy.PrivacyController
+import com.craneai.findr.meter.MeterDatabaseRepository
 
 /**
  * Application root and the one place that decides which SearchEngine the app uses: the real one (engine/), shared
  * with the background worker. The stand-in with sample data (`ui/fake`) stays for UI work and previews.
  */
 class FindrApp : Application() {
+  /** One process-wide meter database connection, shared across visits to the meter screen. */
+  val meterDatabase: MeterDatabaseRepository by lazy { MeterDatabaseRepository(this) }
+
   lateinit var engine: SearchEngine
     private set
 
