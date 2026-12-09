@@ -21,6 +21,8 @@ import com.craneai.findr.ui.delivery.DeliveryViewModel
 import com.craneai.findr.ui.index.IndexViewModel
 import com.craneai.findr.ui.search.SearchViewModel
 import com.craneai.findr.meter.MeterDatabaseViewModel
+import com.craneai.findr.meter.MeterDatabaseRepository
+import com.craneai.findr.FindrApp
 import com.craneai.findr.ui.theme.ThemeMode
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -92,7 +94,7 @@ class AppViewModel(app: Application, private val engine: SearchEngine) : Android
       initializer { IndexViewModel(engine) }
       initializer { AddOnsViewModel(engine) }
       initializer { DeliveryViewModel(engine) }
-      initializer { MeterDatabaseViewModel(app) }
+      initializer { MeterDatabaseViewModel((app as? FindrApp)?.meterDatabase ?: MeterDatabaseRepository(app)) }
     }
 
     /** Intent for the "All files access" switch for this app, with the generic list as a fallback. */
