@@ -52,6 +52,27 @@ class StructuredXlsxReaderTest {
     assertEquals("", row.cells[1].value)
   }
 
+
+  @Test fun streamsRowsWithoutRetainingTheWorkbookInMemory() {
+    val file = workbook(
+      """<row><c r="A1" t="s"><v>0</v></c></row>
+        <row><c r="A3" t="s"><v>2</v></c></row>""",
+    )
+    val streamed = ArrayList<Pair<String, StructuredXlsxRow>>()
+
+    val result = StructuredXlsxReader.read(
+      file,
+      parser,
+      collectRows = false,
+      onRow = { sheet, row -> streamed += sheet to row },
+    )
+
+    assertFalse(result.truncated)
+    assertTrue(result.sheets.single().rows.isEmpty())
+    assertEquals(listOf(1, 3), streamed.map { it.second.rowNumber })
+    assertEquals(listOf("N° Contrat", "Amine"), streamed.map { it.second.cells.single().value })
+  }
+
   @Test fun reportsTruncationInsteadOfClaimingACompleteImport() {
     val file = workbook("""<row r="1"><c r="A1"><v>1</v></c><c r="B1"><v>2</v></c><c r="C1"><v>3</v></c></row>""")
     val result = StructuredXlsxReader.read(file, parser, maxCells = 2)
