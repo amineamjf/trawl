@@ -70,9 +70,9 @@ class MeterWorkbookStoreTest {
     }
 
     assertTrue(second.importId > first.importId)
-    assertEquals(1, store.read { it.long("SELECT COUNT(*) FROM meter_imports") })
-    assertEquals(2, store.read { it.long("SELECT COUNT(*) FROM meter_rows") })
-    assertFalse(second.complete.not())
+    assertEquals(1L, store.read { it.long("SELECT COUNT(*) FROM meter_imports") })
+    assertEquals(2L, store.read { it.long("SELECT COUNT(*) FROM meter_rows") })
+    assertTrue(second.complete)
   }
 
   @Test fun safetyLimitMarksTheImportPartial() {
