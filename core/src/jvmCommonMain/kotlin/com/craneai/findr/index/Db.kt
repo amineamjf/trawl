@@ -29,6 +29,30 @@ class Db(val connection: SQLiteConnection) {
     }
   }
 
+  /**
+   * Reuses one prepared SQLite statement for many rows. Useful for large imports: preparing/closing a statement for every
+   * cell would dominate the actual insert work. Each [Prepared.run] binds every placeholder and resets after stepping.
+   */
+  fun <T> withPrepared(sql: String, block: (Prepared) -> T): T {
+    val statement = connection.prepare(sql)
+    try {
+      return block(Prepared(statement))
+    } finally {
+      statement.close()
+    }
+  }
+
+  inner class Prepared internal constructor(private val statement: SQLiteStatement) {
+    fun run(vararg args: Any?) {
+      bind(statement, args)
+      try {
+        statement.step()
+      } finally {
+        statement.reset()
+      }
+    }
+  }
+
   /** Runs a statement that returns no rows. */
   fun run(sql: String, vararg args: Any?) {
     val statement = connection.prepare(sql)
