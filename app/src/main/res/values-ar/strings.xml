@@ -511,4 +511,27 @@
     <item quantity="many">تعذّرت قراءة %1$d ملفًا (تالفة، أو بصيغة لا يستطيع هذا الهاتف فتحها). يمكنك العثور عليها بالاسم.</item>
     <item quantity="other">تعذّرت قراءة %1$d ملف (تالفة، أو بصيغة لا يستطيع هذا الهاتف فتحها). يمكنك العثور عليها بالاسم.</item>
   </plurals>
+
+  <!-- قاعدة بيانات العدادات المحلية -->
+  <string name="meter_db_short">إكسل</string>
+  <string name="meter_db_back">رجوع</string>
+  <string name="meter_db_title">قاعدة بيانات العدادات</string>
+  <string name="meter_db_intro">قاعدة بيانات محلية مستقلة لملفات العدادات الكهربائية. لا يتم تغيير ملفات Excel الأصلية مطلقًا.</string>
+  <string name="meter_db_import_title">استيراد ملف Excel</string>
+  <string name="meter_db_import_hint">اختر ملف XLSX من هاتفك. الحد الأقصى لحجم الملف 100 ميغابايت. تُنسخ البيانات إلى قاعدة محلية منفصلة.</string>
+  <string name="meter_db_choose_file">اختيار ملف XLSX</string>
+  <string name="meter_db_importing">جارٍ قراءة الملف وحفظ الصفوف…</string>
+  <string name="meter_db_import_complete">تم استيراد %1$s · %2$d صفًا · %3$d خلية</string>
+  <string name="meter_db_import_partial">استيراد جزئي لـ %1$s · %2$d صفًا · %3$d خلية. تم بلوغ حدّ الأمان.</string>
+  <string name="meter_db_search_title">البحث عن سجل عداد</string>
+  <string name="meter_db_search_hint">أدخل اسم العمود كما يظهر في الملف، ثم القيمة المطابقة تمامًا. ستظهر جميع خلايا الصف ومصدره.</string>
+  <string name="meter_db_column_label">اسم العمود (مثال: رقم العقد)</string>
+  <string name="meter_db_value_label">القيمة المطلوب البحث عنها</string>
+  <string name="meter_db_search_action">بحث في السجلات</string>
+  <string name="meter_db_match_count">عدد المطابقات: %1$d</string>
+  <string name="meter_db_record_location">%1$s · %2$s · الصف %3$d</string>
+  <string name="meter_db_cell_value">%1$s: %2$s</string>
+  <string name="meter_db_no_matches">لم يتم العثور على مطابقة تامة.</string>
+  <string name="meter_db_error">%1$s</string>
+
 </resources>
