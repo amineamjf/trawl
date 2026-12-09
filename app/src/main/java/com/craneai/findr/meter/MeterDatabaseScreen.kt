@@ -28,7 +28,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -155,7 +154,7 @@ fun MeterDatabaseScreen(viewModel: MeterDatabaseViewModel, onBack: () -> Unit) {
               }
               if (index != state.matches.lastIndex) androidx.compose.material3.HorizontalDivider()
             }
-          } else if (!state.searching && state.lastImport != null && state.matches.isEmpty()) {
+          } else if (!state.searching && state.hasSearched && state.matches.isEmpty()) {
             Text(stringResource(R.string.meter_db_no_matches), style = SunType.Body, color = MaterialTheme.colorScheme.onSurfaceVariant)
           }
         }
