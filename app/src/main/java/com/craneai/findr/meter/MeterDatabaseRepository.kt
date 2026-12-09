@@ -10,7 +10,6 @@ import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
-import com.craneai.findr.core.ExtractLimits
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -21,6 +20,7 @@ import kotlinx.coroutines.withContext
  * The selected workbook is copied to a temporary cache file for parsing; the original is never modified.
  */
 class MeterDatabaseRepository(private val context: Context) {
+  private companion object { const val MAX_IMPORT_BYTES = 100L * 1024 * 1024 }
   private val mutex = Mutex()
   private var database: Db? = null
   private val databaseFile get() = File(File(context.noBackupFilesDir, "meter-database"), "meters.db")
@@ -76,7 +76,7 @@ class MeterDatabaseRepository(private val context: Context) {
           val count = source.read(buffer)
           if (count < 0) break
           total += count
-          if (total > ExtractLimits.MAX_FILE_BYTES) {
+          if (total > MAX_IMPORT_BYTES) {
             throw IOException("The selected file exceeds the 100 MB import limit")
           }
           output.write(buffer, 0, count)
