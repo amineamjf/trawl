@@ -79,6 +79,7 @@ class MeterWorkbookStore(private val db: Db) {
         id INTEGER PRIMARY KEY,
         sheet_id INTEGER NOT NULL,
         row_number INTEGER NOT NULL,
+        is_header INTEGER NOT NULL DEFAULT 0,
         UNIQUE(sheet_id, row_number)
       )
       """.trimIndent(),
@@ -101,6 +102,9 @@ class MeterWorkbookStore(private val db: Db) {
       )
       """.trimIndent(),
     )
+    var hasHeaderFlag = false
+    db.query("PRAGMA table_info(meter_rows)") { if (it.getText(1) == "is_header") hasHeaderFlag = true }
+    if (!hasHeaderFlag) db.exec("ALTER TABLE meter_rows ADD COLUMN is_header INTEGER NOT NULL DEFAULT 0")
     db.exec("CREATE INDEX IF NOT EXISTS meter_cells_column_value ON meter_cells(normalized_column, normalized_value)")
     db.exec("CREATE INDEX IF NOT EXISTS meter_cells_value ON meter_cells(normalized_value)")
     db.exec("CREATE INDEX IF NOT EXISTS meter_sheets_import ON meter_sheets(import_id, ordinal)")
@@ -139,7 +143,7 @@ class MeterWorkbookStore(private val db: Db) {
       var cellCount = 0
       var sheetCount = 0
 
-      val parsed = db.withPrepared("INSERT INTO meter_rows(sheet_id, row_number) VALUES(?, ?)") { insertRow ->
+      val parsed = db.withPrepared("INSERT INTO meter_rows(sheet_id, row_number, is_header) VALUES(?, ?, ?)") { insertRow ->
         db.withPrepared(
           """
           INSERT INTO meter_cells(
@@ -171,7 +175,7 @@ class MeterWorkbookStore(private val db: Db) {
             }
           }
 
-          insertRow.run(sheetId, row.rowNumber)
+          insertRow.run(sheetId, row.rowNumber, row.rowNumber == headerRowNumber)
           val rowId = db.lastInsertId()
           rowCount++
           for (cell in row.cells) {
@@ -221,7 +225,7 @@ class MeterWorkbookStore(private val db: Db) {
       JOIN meter_rows r ON r.id = c.row_id
       JOIN meter_sheets s ON s.id = r.sheet_id
       JOIN meter_imports i ON i.id = s.import_id
-      WHERE c.normalized_column = ? AND c.normalized_value = ?
+      WHERE c.normalized_column = ? AND c.normalized_value = ? AND r.is_header = 0
       ORDER BY i.imported_at_ms DESC, s.ordinal, r.row_number
       LIMIT ?
       """.trimIndent(),
@@ -254,7 +258,7 @@ class MeterWorkbookStore(private val db: Db) {
       JOIN meter_rows r ON r.id = c.row_id
       JOIN meter_sheets s ON s.id = r.sheet_id
       JOIN meter_imports i ON i.id = s.import_id
-      WHERE c.normalized_column = ? AND c.normalized_value = ?
+      WHERE c.normalized_column = ? AND c.normalized_value = ? AND r.is_header = 0
       ORDER BY i.imported_at_ms DESC, s.ordinal, r.row_number
       LIMIT ?
       """.trimIndent(),
