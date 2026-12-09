@@ -26,7 +26,7 @@ class MeterDatabaseViewModel(app: Application) : AndroidViewModel(app) {
   fun importFile(uri: Uri) {
     if (_state.value.importing) return
     viewModelScope.launch {
-      _state.value = _state.value.copy(importing = true, error = null, lastImport = null, matches = emptyList())
+      _state.value = _state.value.copy(importing = true, error = null, lastImport = null, matches = emptyList(), hasSearched = false)
       try {
         val result = repository.import(uri)
         _state.value = _state.value.copy(importing = false, lastImport = result)
