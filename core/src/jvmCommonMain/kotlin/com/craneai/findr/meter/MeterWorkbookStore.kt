@@ -125,7 +125,16 @@ class MeterWorkbookStore(private val db: Db) {
       var cellCount = 0
       var sheetCount = 0
 
-      val parsed = StructuredXlsxReader.read(
+      val parsed = db.withPrepared("INSERT INTO meter_rows(sheet_id, row_number) VALUES(?, ?)") { insertRow ->
+        db.withPrepared(
+          """
+          INSERT INTO meter_cells(
+            row_id, column_index, column_name, normalized_column, address, cell_type,
+            raw_value, value, normalized_value, formula
+          ) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          """.trimIndent(),
+        ) { insertCell ->
+          StructuredXlsxReader.read(
         file = file,
         newParser = newParser,
         tick = tick,
@@ -148,19 +157,13 @@ class MeterWorkbookStore(private val db: Db) {
             }
           }
 
-          db.run("INSERT INTO meter_rows(sheet_id, row_number) VALUES(?, ?)", sheetId, row.rowNumber)
+          insertRow.run(sheetId, row.rowNumber)
           val rowId = db.lastInsertId()
           rowCount++
           for (cell in row.cells) {
             val index = columnIndex(cell.address)
             val columnName = if (row.rowNumber == headerRowNumber) cell.value.trim() else headers[index].orEmpty()
-            db.run(
-              """
-              INSERT INTO meter_cells(
-                row_id, column_index, column_name, normalized_column, address, cell_type,
-                raw_value, value, normalized_value, formula
-              ) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-              """.trimIndent(),
+            insertCell.run(
               rowId,
               index,
               columnName,
@@ -175,7 +178,9 @@ class MeterWorkbookStore(private val db: Db) {
             cellCount++
           }
         },
-      )
+          )
+        }
+      }
 
       val complete = !parsed.truncated
       db.run(
