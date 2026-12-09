@@ -40,6 +40,8 @@ object StructuredXlsxReader {
     tick: () -> Unit = {},
     maxCells: Int = ExtractLimits.MAX_CELLS,
     maxChars: Int = ExtractLimits.TABULAR_MAX_CHARS,
+    collectRows: Boolean = true,
+    onRow: ((sheetName: String, row: StructuredXlsxRow) -> Unit)? = null,
   ): StructuredXlsxWorkbook {
     require(maxCells > 0) { "maxCells must be positive" }
     require(maxChars > 0) { "maxChars must be positive" }
@@ -73,6 +75,7 @@ object StructuredXlsxReader {
           var inlineDepth = 0
           var inInlineText = false
           var events = 0
+          var rowEmitted = false
 
           var event = parser.eventType
           while (event != END_DOCUMENT && !truncated) {
@@ -82,6 +85,7 @@ object StructuredXlsxReader {
                 "row" -> {
                   rowNumber = parser.getAttributeValue(null, "r")?.toIntOrNull() ?: (rows.size + 1)
                   currentCells = ArrayList()
+                  rowEmitted = false
                 }
                 "c" -> {
                   inCell = true
@@ -128,7 +132,12 @@ object StructuredXlsxReader {
                   }
                   inCell = false
                 }
-                "row" -> rows.add(StructuredXlsxRow(rowNumber, currentCells.toList()))
+                "row" -> {
+                  val row = StructuredXlsxRow(rowNumber, currentCells.toList())
+                  onRow?.invoke(sheetName, row)
+                  if (collectRows) rows.add(row)
+                  rowEmitted = true
+                }
               }
               TEXT -> if (inCell) {
                 when {
@@ -140,8 +149,14 @@ object StructuredXlsxReader {
             }
             event = parser.next()
           }
+          // If a safety cap stopped the parser halfway through a row, keep and report the cells already read.
+          if (!rowEmitted && currentCells.isNotEmpty()) {
+            val partialRow = StructuredXlsxRow(rowNumber, currentCells.toList())
+            onRow?.invoke(sheetName, partialRow)
+            if (collectRows) rows.add(partialRow)
+          }
         }
-        output.add(StructuredXlsxSheet(sheetName, rows))
+        output.add(StructuredXlsxSheet(sheetName, if (collectRows) rows else emptyList()))
         if (truncated) break
       }
       if (archive.hitLimit) truncated = true
