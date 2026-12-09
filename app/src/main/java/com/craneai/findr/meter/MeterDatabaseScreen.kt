@@ -132,7 +132,7 @@ fun MeterDatabaseScreen(viewModel: MeterDatabaseViewModel, onBack: () -> Unit) {
             enabled = !state.searching && column.isNotBlank() && value.isNotBlank(),
           ) {
             Icon(Icons.Rounded.Search, contentDescription = null)
-            Spacer(Modifier.padding(horizontal = Sun.S4))
+            Spacer(Modifier.width(Sun.S8))
             Text(stringResource(R.string.meter_db_search_action))
           }
           if (state.searching) CircularProgressIndicator()
