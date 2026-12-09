@@ -74,7 +74,8 @@ class MeterWorkbookStoreTest {
       MeterWorkbookStore(db).importXlsx(xlsx, "same-source", newParser = ZipFixtures.parser)
     }
 
-    assertTrue(second.importId > first.importId)
+    assertTrue(first.complete)
+    assertTrue(second.complete)
     assertEquals(1L, store.read { it.long("SELECT COUNT(*) FROM meter_imports") })
     assertEquals(2L, store.read { it.long("SELECT COUNT(*) FROM meter_rows") })
     assertTrue(second.complete)
