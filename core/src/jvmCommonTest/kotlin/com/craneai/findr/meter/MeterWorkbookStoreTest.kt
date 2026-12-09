@@ -59,6 +59,11 @@ class MeterWorkbookStoreTest {
     assertEquals("A4", hits.single().cellAddress)
     assertEquals("000012345", hits.single().value)
     assertEquals("meters.xlsx", hits.single().sourceName)
+
+    val records = store.read { db -> MeterWorkbookStore(db).searchRowsExact("N° Contrat", "000012345") }
+    assertEquals(1, records.size)
+    assertEquals(listOf("000012345", "Amine"), records.single().cells.map { it.value })
+    assertEquals(listOf("N° Contrat", "Nom Client"), records.single().cells.map { it.columnName })
   }
 
   @Test fun importingTheSameSourceKeyReplacesItsPreviousCopy() {
