@@ -88,8 +88,8 @@ object StructuredXlsxReader {
             when (event) {
               START_TAG -> when (localName(parser.name)) {
                 "row" -> {
-                  inferredRowNumber++
-                  rowNumber = parser.getAttributeValue(null, "r")?.toIntOrNull() ?: inferredRowNumber
+                  rowNumber = parser.getAttributeValue(null, "r")?.toIntOrNull() ?: (inferredRowNumber + 1)
+                  inferredRowNumber = rowNumber
                   currentCells = ArrayList()
                   rowEmitted = false
                 }
