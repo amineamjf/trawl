@@ -25,6 +25,20 @@ data class MeterCellMatch(
   val value: String,
 )
 
+data class MeterRowCell(
+  val columnIndex: Int,
+  val columnName: String,
+  val cellAddress: String,
+  val value: String,
+)
+
+data class MeterRowRecord(
+  val sourceName: String,
+  val sheetName: String,
+  val rowNumber: Int,
+  val cells: List<MeterRowCell>,
+)
+
 /**
  * Local structured storage for meter workbooks.
  *
@@ -223,6 +237,42 @@ class MeterWorkbookStore(private val db: Db) {
       )
     }
     return out
+  }
+
+  /** Exact lookup that returns the complete matching row, not just the matched cell. */
+  fun searchRowsExact(columnName: String, value: String, limit: Int = 100): List<MeterRowRecord> {
+    val column = normalize(columnName)
+    val needle = normalize(value)
+    if (column.isEmpty() || needle.isEmpty()) return emptyList()
+
+    data class RowRef(val id: Long, val source: String, val sheet: String, val number: Int)
+    val refs = ArrayList<RowRef>()
+    db.query(
+      """
+      SELECT DISTINCT r.id, i.source_name, s.name, r.row_number
+      FROM meter_cells c
+      JOIN meter_rows r ON r.id = c.row_id
+      JOIN meter_sheets s ON s.id = r.sheet_id
+      JOIN meter_imports i ON i.id = s.import_id
+      WHERE c.normalized_column = ? AND c.normalized_value = ?
+      ORDER BY i.imported_at_ms DESC, s.ordinal, r.row_number
+      LIMIT ?
+      """.trimIndent(),
+      column, needle, limit.coerceIn(1, 500),
+    ) {
+      refs += RowRef(it.getLong(0), it.getText(1), it.getText(2), it.getLong(3).toInt())
+    }
+
+    return refs.map { ref ->
+      val cells = ArrayList<MeterRowCell>()
+      db.query(
+        "SELECT column_index, column_name, address, value FROM meter_cells WHERE row_id = ? ORDER BY column_index",
+        ref.id,
+      ) {
+        cells += MeterRowCell(it.getLong(0).toInt(), it.getText(1), it.getText(2), it.getText(3))
+      }
+      MeterRowRecord(ref.source, ref.sheet, ref.number, cells)
+    }
   }
 
   private fun deleteSource(sourceKey: String) {
