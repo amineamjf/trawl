@@ -1,4 +1,8 @@
-name: Meter DB and app tests
+name: Meter DB tests and APK
+
+# Tests run on every push to amin-meter-db. The APK is built only when someone starts this workflow by hand
+# (Actions > "Meter DB tests and APK" > Run workflow): it is kept as a private workflow artifact for 14 days.
+# Nothing here creates a release or publishes anything.
 
 on:
   push:
@@ -14,35 +18,85 @@ on:
       - "build.gradle.kts"
       - ".github/workflows/meter-db-tests.yml"
   workflow_dispatch:
+    inputs:
+      build_apk:
+        description: "Also build an installable APK (arm64, for phones such as the Galaxy A06)"
+        type: boolean
+        default: true
 
 permissions:
   contents: read
 
 concurrency:
-  group: meter-db-tests-${{ github.ref }}
+  group: meter-db-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   project-tests:
     name: Core and Android app unit tests
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
-      - name: Checkout test branch
-        uses: actions/checkout@v4
-        with:
-          ref: amin-meter-db
-
-      - name: Set up Java 17
-        uses: actions/setup-java@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
-
-      - name: Run core and Android app unit tests
+      - uses: gradle/actions/setup-gradle@v4
+      # The Go edition has no native speech libraries, so its unit tests need nothing downloaded.
+      - name: Core tests, app unit tests (translations, hard-coded text, screens) and a compile of the app
         run: |
           chmod +x ./gradlew
-          ./gradlew :core:jvmTest :app:testGoDebugUnitTest --no-daemon --stacktrace
+          ./gradlew :core:jvmTest :app:testGoDebugUnitTest :app:compileGoDebugKotlin --no-daemon --stacktrace
+      - name: Keep test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: |
+            core/build/reports/tests/
+            app/build/reports/tests/
+          retention-days: 7
+
+  apk:
+    name: Installable APK (full edition, arm64)
+    needs: project-tests
+    if: github.event_name == 'workflow_dispatch' && inputs.build_apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Android SDK platforms
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37" "platforms;android-36" || true
+      # The same native libraries the main branch's APK workflow uses (open source, downloaded at build time, not committed).
+      - name: Native libraries
+        run: |
+          bash scripts/fetch-asr.sh
+          curl -fL -o app/libs/onnxruntime-android-1.22.0.aar \
+            https://repo1.maven.org/maven2/com/microsoft/onnxruntime/onnxruntime-android/1.22.0/onnxruntime-android-1.22.0.aar
+          ls -la app/libs
+      # A separate package (.meter) so it installs beside any other Trawl build instead of replacing it.
+      - name: Build APK
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:assembleFullRelease -PappIdSuffix=.meter --no-daemon --stacktrace
+      - name: Verify APK
+        run: |
+          APK=$(ls app/build/outputs/apk/full/release/*.apk | head -1)
+          ls -l "$APK"
+          BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          "$BT/aapt2" dump badging "$APK" | grep -E "^package:|minSdkVersion|targetSdkVersion|native-code"
+          "$BT/apksigner" verify --print-certs "$APK"
+          cp "$APK" amin-meter-db.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: amin-meter-db-apk
+          path: amin-meter-db.apk
+          retention-days: 14
