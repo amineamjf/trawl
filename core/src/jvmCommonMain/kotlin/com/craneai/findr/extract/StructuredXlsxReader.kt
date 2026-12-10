@@ -1,6 +1,8 @@
 package com.craneai.findr.extract
 
 import java.io.File
+import java.io.FilterInputStream
+import java.io.InputStream
 import java.io.IOException
 import java.util.zip.ZipFile
 import org.xmlpull.v1.XmlPullParser
@@ -92,7 +94,7 @@ object StructuredXlsxReader {
     if (file.length() > limits.maxFileBytes) throw IOException("XLSX file exceeds the file size limit")
 
     ZipFile(file).use { zip ->
-      val archive = Archive(zip, limits.maxEntryBytes, limits.maxArchiveBytes)
+      val archive = XlsxArchive(zip, limits.maxEntryBytes, limits.maxArchiveBytes)
       if (!archive.has("xl/workbook.xml")) throw IOException("not an XLSX workbook")
       val rels = readRelationships(archive, newParser)
       val sheets = readSheets(archive, newParser, rels)
@@ -265,7 +267,7 @@ object StructuredXlsxReader {
     return out.reverse().toString()
   }
 
-  private fun readRelationships(archive: Archive, newParser: () -> XmlPullParser): Map<String, String> {
+  private fun readRelationships(archive: XlsxArchive, newParser: () -> XmlPullParser): Map<String, String> {
     val result = LinkedHashMap<String, String>()
     parse(archive, "xl/_rels/workbook.xml.rels", newParser) { p ->
       var event = p.eventType
@@ -286,7 +288,7 @@ object StructuredXlsxReader {
   }
 
   private fun readSheets(
-    archive: Archive,
+    archive: XlsxArchive,
     newParser: () -> XmlPullParser,
     relationships: Map<String, String>,
   ): List<Pair<String, String>> {
@@ -315,7 +317,7 @@ object StructuredXlsxReader {
 
   /** Streams the shared-string table into [table]. Returns true when a limit cut it short. */
   private fun readSharedStrings(
-    archive: Archive,
+    archive: XlsxArchive,
     newParser: () -> XmlPullParser,
     tick: () -> Unit,
     table: SharedStringTable,
@@ -364,7 +366,7 @@ object StructuredXlsxReader {
   }
 
   private fun <T> parse(
-    archive: Archive,
+    archive: XlsxArchive,
     name: String,
     newParser: () -> XmlPullParser,
     block: (XmlPullParser) -> T,
@@ -374,6 +376,60 @@ object StructuredXlsxReader {
       val parser = newParser()
       parser.setInput(it, null)
       block(parser)
+    }
+  }
+}
+
+/**
+ * Same zip-bomb guard as Trawl's [Archive], but with caps the caller chooses: a 100 MB meter workbook can expand
+ * past Trawl's search-extraction caps, which stay unchanged. Hitting a cap reads as end-of-file and sets [hitLimit].
+ */
+private class XlsxArchive(private val zip: ZipFile, private val maxEntryBytes: Long, maxArchiveBytes: Long) {
+  var hitLimit = false
+    private set
+  private var remaining = maxArchiveBytes
+
+  fun names(): List<String> = zip.entries().asSequence().filter { !it.isDirectory }.map { it.name }.toList()
+
+  fun has(name: String) = zip.getEntry(name) != null
+
+  fun open(name: String): InputStream? {
+    val entry = zip.getEntry(name) ?: return null
+    if (entry.isDirectory) return null
+    return Bounded(zip.getInputStream(entry))
+  }
+
+  private inner class Bounded(input: InputStream) : FilterInputStream(input) {
+    private var left = maxEntryBytes
+
+    override fun read(): Int {
+      val one = ByteArray(1)
+      return if (read(one, 0, 1) < 0) -1 else one[0].toInt() and 0xFF
+    }
+
+    override fun read(b: ByteArray, off: Int, len: Int): Int {
+      val allowed = minOf(left, remaining)
+      if (allowed <= 0) {
+        hitLimit = true
+        return -1
+      }
+      val n = super.read(b, off, minOf(len.toLong(), allowed).toInt())
+      if (n > 0) {
+        left -= n
+        remaining -= n
+      }
+      return n
+    }
+
+    override fun skip(n: Long): Long {
+      val buf = ByteArray(8192)
+      var skipped = 0L
+      while (skipped < n) {
+        val r = read(buf, 0, minOf(buf.size.toLong(), n - skipped).toInt())
+        if (r < 0) break
+        skipped += r
+      }
+      return skipped
     }
   }
 }

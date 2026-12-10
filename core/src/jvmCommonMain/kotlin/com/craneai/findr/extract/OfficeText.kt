@@ -78,15 +78,10 @@ class TextSink(private val budget: Budget) {
  * stops at [ExtractLimits.MAX_ARCHIVE_BYTES]. Hitting a limit reads as end-of-file and sets [hitLimit], so the text
  * found so far is kept.
  */
-class Archive(
-  private val zip: ZipFile,
-  /** Expansion caps (zip-bomb guards). Trawl's search extraction keeps the defaults; the meter importer passes larger ones. */
-  private val maxEntryBytes: Long = ExtractLimits.MAX_ENTRY_BYTES,
-  maxArchiveBytes: Long = ExtractLimits.MAX_ARCHIVE_BYTES,
-) {
+class Archive(private val zip: ZipFile) {
   var hitLimit = false
     private set
-  private var remaining = maxArchiveBytes
+  private var remaining = ExtractLimits.MAX_ARCHIVE_BYTES
 
   fun names(): List<String> = zip.entries().asSequence().filter { !it.isDirectory }.map { it.name }.toList()
 
@@ -113,7 +108,7 @@ class Archive(
   }
 
   private inner class Bounded(input: InputStream) : FilterInputStream(input) {
-    private var left = maxEntryBytes
+    private var left = ExtractLimits.MAX_ENTRY_BYTES
 
     override fun read(): Int {
       val one = ByteArray(1)
