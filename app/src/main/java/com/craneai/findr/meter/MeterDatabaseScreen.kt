@@ -100,9 +100,9 @@ fun MeterDatabaseScreen(viewModel: MeterDatabaseViewModel, onBack: () -> Unit) {
       verticalAlignment = Alignment.CenterVertically,
     ) {
       IconButton(onClick = onBack) {
-        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.meter_db_back))
+        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.meterdb_back))
       }
-      Text(stringResource(R.string.meter_db_title), style = SunType.Heading, modifier = Modifier.weight(1f))
+      Text(stringResource(R.string.meterdb_title), style = SunType.Heading, modifier = Modifier.weight(1f))
     }
     SectionTabs(state.section, viewModel::showSection)
     state.importing?.let { ImportProgressBar(it, viewModel::cancelImport) }
@@ -142,35 +142,35 @@ private fun SectionTabs(current: MeterSection, onSelect: (MeterSection) -> Unit)
 }
 
 private fun sectionLabel(section: MeterSection): Int = when (section) {
-  MeterSection.SEARCH -> R.string.meter_db_tab_search
-  MeterSection.FILES -> R.string.meter_db_tab_files
-  MeterSection.DUPLICATES -> R.string.meter_db_tab_duplicates
-  MeterSection.COMPARE -> R.string.meter_db_tab_compare
+  MeterSection.SEARCH -> R.string.meterdb_tab_search
+  MeterSection.FILES -> R.string.meterdb_tab_files
+  MeterSection.DUPLICATES -> R.string.meterdb_tab_duplicates
+  MeterSection.COMPARE -> R.string.meterdb_tab_compare
 }
 
 private fun fieldLabel(field: MeterField?): Int = when (field) {
-  null -> R.string.meter_db_field_any
-  MeterField.METER -> R.string.meter_db_field_meter
-  MeterField.CONTRACT -> R.string.meter_db_field_contract
-  MeterField.CUSTOMER -> R.string.meter_db_field_customer
-  MeterField.ADDRESS -> R.string.meter_db_field_address
-  MeterField.REGION -> R.string.meter_db_field_region
-  MeterField.METER_TYPE -> R.string.meter_db_field_type
+  null -> R.string.meterdb_field_any
+  MeterField.METER -> R.string.meterdb_field_meter
+  MeterField.CONTRACT -> R.string.meterdb_field_contract
+  MeterField.CUSTOMER -> R.string.meterdb_field_customer
+  MeterField.ADDRESS -> R.string.meterdb_field_address
+  MeterField.REGION -> R.string.meterdb_field_region
+  MeterField.METER_TYPE -> R.string.meterdb_field_type
 }
 
 private fun modeLabel(mode: MeterMatchMode): Int = when (mode) {
-  MeterMatchMode.EXACT -> R.string.meter_db_mode_exact
-  MeterMatchMode.PREFIX -> R.string.meter_db_mode_prefix
-  MeterMatchMode.CONTAINS -> R.string.meter_db_mode_contains
+  MeterMatchMode.EXACT -> R.string.meterdb_mode_exact
+  MeterMatchMode.PREFIX -> R.string.meterdb_mode_prefix
+  MeterMatchMode.CONTAINS -> R.string.meterdb_mode_contains
 }
 
 private fun sortLabel(sort: MeterSort): Int = when (sort) {
-  MeterSort.SOURCE -> R.string.meter_db_sort_source
-  MeterSort.METER -> R.string.meter_db_field_meter
-  MeterSort.CONTRACT -> R.string.meter_db_field_contract
-  MeterSort.CUSTOMER -> R.string.meter_db_field_customer
-  MeterSort.ADDRESS -> R.string.meter_db_field_address
-  MeterSort.REGION -> R.string.meter_db_field_region
+  MeterSort.SOURCE -> R.string.meterdb_sort_source
+  MeterSort.METER -> R.string.meterdb_field_meter
+  MeterSort.CONTRACT -> R.string.meterdb_field_contract
+  MeterSort.CUSTOMER -> R.string.meterdb_field_customer
+  MeterSort.ADDRESS -> R.string.meterdb_field_address
+  MeterSort.REGION -> R.string.meterdb_field_region
 }
 
 @Composable
@@ -178,36 +178,36 @@ private fun ImportProgressBar(progress: MeterImportProgress, onCancel: () -> Uni
   Column(Modifier.fillMaxWidth().sunContentWidth().padding(horizontal = Sun.Gutter, vertical = Sun.S8)) {
     Row(verticalAlignment = Alignment.CenterVertically) {
       Text(
-        stringResource(R.string.meter_db_importing_progress, progress.fileIndex, progress.fileCount, progress.rows),
+        stringResource(R.string.meterdb_importing_progress, progress.fileIndex, progress.fileCount, progress.rows),
         style = SunType.Body,
         modifier = Modifier.weight(1f),
       )
-      SunTextButton(onClick = onCancel) { Text(stringResource(R.string.meter_db_cancel)) }
+      SunTextButton(onClick = onCancel) { Text(stringResource(R.string.meterdb_cancel)) }
     }
     LinearProgressIndicator(Modifier.fillMaxWidth())
-    Text(stringResource(R.string.meter_db_importing_keep_open), style = SunType.Caption, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Text(stringResource(R.string.meterdb_importing_keep_open), style = SunType.Caption, color = MaterialTheme.colorScheme.onSurfaceVariant)
   }
 }
 
 @Composable
 private fun ErrorBanner(error: MeterError, onDismiss: () -> Unit) {
   val text = when (error.kind) {
-    MeterError.Kind.TOO_LARGE -> stringResource(R.string.meter_db_error_too_large)
-    MeterError.Kind.EMPTY -> stringResource(R.string.meter_db_error_empty)
-    MeterError.Kind.UNREADABLE -> stringResource(R.string.meter_db_error_unreadable)
-    MeterError.Kind.NO_SPACE -> stringResource(R.string.meter_db_error_no_space)
-    MeterError.Kind.NOT_XLSX -> stringResource(R.string.meter_db_error_not_xlsx)
-    MeterError.Kind.IMPORT -> stringResource(R.string.meter_db_error_import, error.detail)
-    MeterError.Kind.SEARCH -> stringResource(R.string.meter_db_error_search, error.detail)
-    MeterError.Kind.EXPORT -> stringResource(R.string.meter_db_error_export, error.detail)
-    MeterError.Kind.OTHER -> stringResource(R.string.meter_db_error, error.detail)
+    MeterError.Kind.TOO_LARGE -> stringResource(R.string.meterdb_error_too_large)
+    MeterError.Kind.EMPTY -> stringResource(R.string.meterdb_error_empty)
+    MeterError.Kind.UNREADABLE -> stringResource(R.string.meterdb_error_unreadable)
+    MeterError.Kind.NO_SPACE -> stringResource(R.string.meterdb_error_no_space)
+    MeterError.Kind.NOT_XLSX -> stringResource(R.string.meterdb_error_not_xlsx)
+    MeterError.Kind.IMPORT -> stringResource(R.string.meterdb_error_import, error.detail)
+    MeterError.Kind.SEARCH -> stringResource(R.string.meterdb_error_search, error.detail)
+    MeterError.Kind.EXPORT -> stringResource(R.string.meterdb_error_export, error.detail)
+    MeterError.Kind.OTHER -> stringResource(R.string.meterdb_error, error.detail)
   }
   Row(
     Modifier.fillMaxWidth().sunContentWidth().padding(horizontal = Sun.Gutter, vertical = Sun.S4),
     verticalAlignment = Alignment.CenterVertically,
   ) {
     Text(text, style = SunType.Body, color = MaterialTheme.colorScheme.error, modifier = Modifier.weight(1f))
-    IconButton(onClick = onDismiss) { Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.meter_db_dismiss)) }
+    IconButton(onClick = onDismiss) { Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.meterdb_dismiss)) }
   }
 }
 
@@ -224,7 +224,7 @@ private fun LazyListScope.searchSection(state: MeterDatabaseUiState, viewModel: 
     val visible = state.visibleResults
     item { ResultsToolbar(state, visible, viewModel) }
     if (visible.isEmpty()) {
-      item { Text(stringResource(R.string.meter_db_no_matches), style = SunType.Body, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+      item { Text(stringResource(R.string.meterdb_no_matches), style = SunType.Body, color = MaterialTheme.colorScheme.onSurfaceVariant) }
     }
     items(visible, key = { it.rowId }) { RecordCard(it) }
   }
@@ -234,13 +234,13 @@ private fun LazyListScope.searchSection(state: MeterDatabaseUiState, viewModel: 
 private fun EmptyDatabaseCard(onImport: () -> Unit) {
   SunCard(Modifier.fillMaxWidth()) {
     Column(Modifier.fillMaxWidth().padding(Sun.S16), verticalArrangement = Arrangement.spacedBy(Sun.S12)) {
-      Text(stringResource(R.string.meter_db_import_title), style = SunType.Label)
-      Text(stringResource(R.string.meter_db_intro), style = SunType.Body, color = MaterialTheme.colorScheme.onSurfaceVariant)
-      Text(stringResource(R.string.meter_db_import_hint), style = SunType.Body, color = MaterialTheme.colorScheme.onSurfaceVariant)
+      Text(stringResource(R.string.meterdb_import_title), style = SunType.Label)
+      Text(stringResource(R.string.meterdb_intro), style = SunType.Body, color = MaterialTheme.colorScheme.onSurfaceVariant)
+      Text(stringResource(R.string.meterdb_import_hint), style = SunType.Body, color = MaterialTheme.colorScheme.onSurfaceVariant)
       SunButton(onClick = onImport, modifier = Modifier.fillMaxWidth()) {
         Icon(Icons.Rounded.FileOpen, contentDescription = null)
         Spacer(Modifier.width(Sun.S8))
-        Text(stringResource(R.string.meter_db_choose_file))
+        Text(stringResource(R.string.meterdb_choose_file))
       }
     }
   }
@@ -264,12 +264,12 @@ private fun SearchForm(state: MeterDatabaseUiState, viewModel: MeterDatabaseView
         value = text,
         onValueChange = { text = it },
         modifier = Modifier.fillMaxWidth(),
-        label = { Text(stringResource(R.string.meter_db_value_label)) },
+        label = { Text(stringResource(R.string.meterdb_value_label)) },
         singleLine = true,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         keyboardActions = KeyboardActions(onSearch = { run() }),
       )
-      Text(stringResource(R.string.meter_db_search_in), style = SunType.CaptionBold)
+      Text(stringResource(R.string.meterdb_search_in), style = SunType.CaptionBold)
       FlowRow(horizontalArrangement = Arrangement.spacedBy(Sun.S8)) {
         for (f in listOf(null) + MeterField.entries) {
           FilterChip(
@@ -285,17 +285,17 @@ private fun SearchForm(state: MeterDatabaseUiState, viewModel: MeterDatabaseView
         }
         ColumnPicker(state.columns, column) { column = it }
       }
-      Text(stringResource(R.string.meter_db_match_how), style = SunType.CaptionBold)
+      Text(stringResource(R.string.meterdb_match_how), style = SunType.CaptionBold)
       FlowRow(horizontalArrangement = Arrangement.spacedBy(Sun.S8)) {
         for (m in MeterMatchMode.entries) {
           FilterChip(selected = mode == m, onClick = { modeName = m.name }, label = { Text(stringResource(modeLabel(m))) })
         }
       }
-      FilePicker(state.imports, importId, allowAll = true, label = R.string.meter_db_in_file) { importId = it }
+      FilePicker(state.imports, importId, allowAll = true, label = R.string.meterdb_in_file) { importId = it }
       SunButton(onClick = run, modifier = Modifier.fillMaxWidth(), enabled = !state.searching && text.isNotBlank()) {
         Icon(Icons.Rounded.Search, contentDescription = null)
         Spacer(Modifier.width(Sun.S8))
-        Text(stringResource(R.string.meter_db_search_action))
+        Text(stringResource(R.string.meterdb_search_action))
       }
     }
   }
@@ -308,11 +308,11 @@ private fun ColumnPicker(columns: List<String>, selected: String?, onSelect: (St
     FilterChip(
       selected = selected != null,
       onClick = { open = true },
-      label = { Text(selected ?: stringResource(R.string.meter_db_field_column)) },
+      label = { Text(selected ?: stringResource(R.string.meterdb_field_column)) },
     )
     DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
       if (columns.isEmpty()) {
-        DropdownMenuItem(text = { Text(stringResource(R.string.meter_db_no_columns)) }, onClick = { open = false })
+        DropdownMenuItem(text = { Text(stringResource(R.string.meterdb_no_columns)) }, onClick = { open = false })
       }
       for (c in columns) {
         DropdownMenuItem(text = { Text(c) }, onClick = {
@@ -327,14 +327,14 @@ private fun ColumnPicker(columns: List<String>, selected: String?, onSelect: (St
 @Composable
 private fun FilePicker(imports: List<MeterImportInfo>, selected: Long?, allowAll: Boolean, label: Int, onSelect: (Long?) -> Unit) {
   var open by remember { mutableStateOf(false) }
-  val name = imports.firstOrNull { it.id == selected }?.sourceName ?: stringResource(R.string.meter_db_all_files)
+  val name = imports.firstOrNull { it.id == selected }?.sourceName ?: stringResource(R.string.meterdb_all_files)
   Box {
     SunOutlinedButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth()) {
       Text(stringResource(label, name))
     }
     DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
       if (allowAll) {
-        DropdownMenuItem(text = { Text(stringResource(R.string.meter_db_all_files)) }, onClick = {
+        DropdownMenuItem(text = { Text(stringResource(R.string.meterdb_all_files)) }, onClick = {
           onSelect(null)
           open = false
         })
@@ -354,7 +354,7 @@ private fun FilePicker(imports: List<MeterImportInfo>, selected: Long?, allowAll
 private fun ResultsToolbar(state: MeterDatabaseUiState, visible: List<MeterRowRecord>, viewModel: MeterDatabaseViewModel) {
   Column(verticalArrangement = Arrangement.spacedBy(Sun.S8)) {
     Text(
-      stringResource(if (state.resultsTruncated) R.string.meter_db_match_count_more else R.string.meter_db_match_count, visible.size),
+      stringResource(if (state.resultsTruncated) R.string.meterdb_match_count_more else R.string.meterdb_match_count, visible.size),
       style = SunType.Label,
     )
     if (state.results.isNotEmpty()) {
@@ -362,10 +362,10 @@ private fun ResultsToolbar(state: MeterDatabaseUiState, visible: List<MeterRowRe
         value = state.filter,
         onValueChange = viewModel::setFilter,
         modifier = Modifier.fillMaxWidth(),
-        label = { Text(stringResource(R.string.meter_db_filter_label)) },
+        label = { Text(stringResource(R.string.meterdb_filter_label)) },
         singleLine = true,
       )
-      Text(stringResource(R.string.meter_db_sort_by), style = SunType.CaptionBold)
+      Text(stringResource(R.string.meterdb_sort_by), style = SunType.CaptionBold)
       FlowRow(horizontalArrangement = Arrangement.spacedBy(Sun.S8)) {
         for (s in MeterSort.entries) {
           FilterChip(selected = state.sort == s, onClick = { viewModel.setSort(s) }, label = { Text(stringResource(sortLabel(s))) })
@@ -381,7 +381,7 @@ private fun RecordCard(record: MeterRowRecord) {
   SunCard(Modifier.fillMaxWidth()) {
     Column(Modifier.fillMaxWidth().padding(Sun.S12), verticalArrangement = Arrangement.spacedBy(Sun.S4)) {
       Text(
-        stringResource(R.string.meter_db_record_location, record.sourceName, record.sheetName, record.rowNumber),
+        stringResource(R.string.meterdb_record_location, record.sourceName, record.sheetName, record.rowNumber),
         style = SunType.CaptionBold,
         color = MaterialTheme.colorScheme.primary,
       )
@@ -389,7 +389,7 @@ private fun RecordCard(record: MeterRowRecord) {
       for (cell in record.cells) {
         Row(Modifier.fillMaxWidth()) {
           Text(
-            stringResource(R.string.meter_db_cell_name, cell.columnName.ifBlank { cell.cellAddress }, cell.cellAddress),
+            stringResource(R.string.meterdb_cell_name, cell.columnName.ifBlank { cell.cellAddress }, cell.cellAddress),
             style = SunType.Caption,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(0.42f),
@@ -408,7 +408,7 @@ private fun RecordCard(record: MeterRowRecord) {
 private fun ExportBar(records: List<MeterRowRecord>, busy: Boolean, exported: Boolean, viewModel: MeterDatabaseViewModel) {
   val context = LocalContext.current
   val labels = exportLabels()
-  val title = stringResource(R.string.meter_db_report_title)
+  val title = stringResource(R.string.meterdb_report_title)
   val printer = remember { PrintHolder() }
   // One "save as" launcher per format: the document provider names and types the file from the MIME type.
   val savers = MeterExportFormat.entries.associateWith { format ->
@@ -416,13 +416,13 @@ private fun ExportBar(records: List<MeterRowRecord>, busy: Boolean, exported: Bo
       if (uri != null) viewModel.export(uri, format, title, records, labels, DateFormat.getDateTimeInstance().format(Date()))
     }
   }
-  val fileName = stringResource(R.string.meter_db_export_file_name)
-  Text(stringResource(R.string.meter_db_export_title), style = SunType.CaptionBold)
+  val fileName = stringResource(R.string.meterdb_export_file_name)
+  Text(stringResource(R.string.meterdb_export_title), style = SunType.CaptionBold)
   FlowRow(horizontalArrangement = Arrangement.spacedBy(Sun.S8)) {
     for ((format, label) in listOf(
-      MeterExportFormat.XLSX to R.string.meter_db_export_excel,
-      MeterExportFormat.DOCX to R.string.meter_db_export_word,
-      MeterExportFormat.CSV to R.string.meter_db_export_csv,
+      MeterExportFormat.XLSX to R.string.meterdb_export_excel,
+      MeterExportFormat.DOCX to R.string.meterdb_export_word,
+      MeterExportFormat.CSV to R.string.meterdb_export_csv,
     )) {
       SunOutlinedButton(onClick = { savers.getValue(format).launch("$fileName.${format.extension}") }, enabled = !busy && records.isNotEmpty()) { Text(stringResource(label)) }
     }
@@ -431,20 +431,20 @@ private fun ExportBar(records: List<MeterRowRecord>, busy: Boolean, exported: Bo
     }, enabled = records.isNotEmpty()) {
       Icon(Icons.Rounded.Print, contentDescription = null)
       Spacer(Modifier.width(Sun.S8))
-      Text(stringResource(R.string.meter_db_export_pdf))
+      Text(stringResource(R.string.meterdb_export_pdf))
     }
   }
   if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
-  if (exported) Text(stringResource(R.string.meter_db_export_done), style = SunType.Body, color = MaterialTheme.colorScheme.primary)
+  if (exported) Text(stringResource(R.string.meterdb_export_done), style = SunType.Body, color = MaterialTheme.colorScheme.primary)
 }
 
 @Composable
 private fun exportLabels(): MeterExportLabels = MeterExportLabels(
-  file = stringResource(R.string.meter_db_col_file),
-  sheet = stringResource(R.string.meter_db_col_sheet),
-  row = stringResource(R.string.meter_db_col_row),
-  generated = stringResource(R.string.meter_db_generated),
-  records = stringResource(R.string.meter_db_records),
+  file = stringResource(R.string.meterdb_col_file),
+  sheet = stringResource(R.string.meterdb_col_sheet),
+  row = stringResource(R.string.meterdb_col_row),
+  generated = stringResource(R.string.meterdb_generated),
+  records = stringResource(R.string.meterdb_records),
   rtl = LocalLayoutDirection.current == LayoutDirection.Rtl,
 )
 
@@ -476,15 +476,15 @@ private fun LazyListScope.filesSection(state: MeterDatabaseUiState, viewModel: M
     SunButton(onClick = onImport, modifier = Modifier.fillMaxWidth(), enabled = state.importing == null) {
       Icon(Icons.Rounded.FileOpen, contentDescription = null)
       Spacer(Modifier.width(Sun.S8))
-      Text(stringResource(R.string.meter_db_choose_file))
+      Text(stringResource(R.string.meterdb_choose_file))
     }
   }
-  item { Text(stringResource(R.string.meter_db_import_hint), style = SunType.Caption, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+  item { Text(stringResource(R.string.meterdb_import_hint), style = SunType.Caption, color = MaterialTheme.colorScheme.onSurfaceVariant) }
   for (result in state.lastImports) {
     item {
       Text(
         stringResource(
-          if (result.complete) R.string.meter_db_import_complete else R.string.meter_db_import_partial,
+          if (result.complete) R.string.meterdb_import_complete else R.string.meterdb_import_partial,
           result.sourceName,
           result.rowCount,
           result.cellCount,
@@ -495,7 +495,7 @@ private fun LazyListScope.filesSection(state: MeterDatabaseUiState, viewModel: M
     }
   }
   if (state.imports.isEmpty()) {
-    item { Text(stringResource(R.string.meter_db_no_files), style = SunType.Body, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+    item { Text(stringResource(R.string.meterdb_no_files), style = SunType.Body, color = MaterialTheme.colorScheme.onSurfaceVariant) }
   }
   items(state.imports, key = { it.id }) { info -> ImportCard(info, state.busy, onDelete = { viewModel.deleteImport(info.id) }) }
 }
@@ -508,29 +508,29 @@ private fun ImportCard(info: MeterImportInfo, busy: Boolean, onDelete: () -> Uni
       Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Sun.S4)) {
         Text(info.sourceName, style = SunType.Label)
         Text(
-          stringResource(R.string.meter_db_file_summary, info.sheetCount, info.rowCount, DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(info.importedAtMs))),
+          stringResource(R.string.meterdb_file_summary, info.sheetCount, info.rowCount, DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(info.importedAtMs))),
           style = SunType.Caption,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        if (!info.complete) Text(stringResource(R.string.meter_db_file_partial), style = SunType.Caption, color = MaterialTheme.colorScheme.error)
+        if (!info.complete) Text(stringResource(R.string.meterdb_file_partial), style = SunType.Caption, color = MaterialTheme.colorScheme.error)
       }
       IconButton(onClick = { confirm = true }, enabled = !busy) {
-        Icon(Icons.Rounded.Delete, contentDescription = stringResource(R.string.meter_db_delete_file))
+        Icon(Icons.Rounded.Delete, contentDescription = stringResource(R.string.meterdb_delete_file))
       }
     }
   }
   if (confirm) {
     AlertDialog(
       onDismissRequest = { confirm = false },
-      title = { Text(stringResource(R.string.meter_db_delete_title)) },
-      text = { Text(stringResource(R.string.meter_db_delete_body, info.sourceName)) },
+      title = { Text(stringResource(R.string.meterdb_delete_title)) },
+      text = { Text(stringResource(R.string.meterdb_delete_body, info.sourceName)) },
       confirmButton = {
         TextButton(onClick = {
           confirm = false
           onDelete()
-        }) { Text(stringResource(R.string.meter_db_delete_file)) }
+        }) { Text(stringResource(R.string.meterdb_delete_file)) }
       },
-      dismissButton = { TextButton(onClick = { confirm = false }) { Text(stringResource(R.string.meter_db_cancel)) } },
+      dismissButton = { TextButton(onClick = { confirm = false }) { Text(stringResource(R.string.meterdb_cancel)) } },
     )
   }
 }
@@ -544,18 +544,18 @@ private fun LazyListScope.duplicatesSection(state: MeterDatabaseUiState, viewMod
     var importId by rememberSaveable { mutableStateOf<Long?>(null) }
     SunCard(Modifier.fillMaxWidth()) {
       Column(Modifier.fillMaxWidth().padding(Sun.S16), verticalArrangement = Arrangement.spacedBy(Sun.S8)) {
-        Text(stringResource(R.string.meter_db_duplicates_hint), style = SunType.Body, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(R.string.meterdb_duplicates_hint), style = SunType.Body, color = MaterialTheme.colorScheme.onSurfaceVariant)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(Sun.S8)) {
           for (f in MeterField.entries) {
             FilterChip(selected = fieldKey == f.key, onClick = { fieldKey = f.key }, label = { Text(stringResource(fieldLabel(f))) })
           }
         }
-        FilePicker(state.imports, importId, allowAll = true, label = R.string.meter_db_in_file) { importId = it }
+        FilePicker(state.imports, importId, allowAll = true, label = R.string.meterdb_in_file) { importId = it }
         SunButton(
           onClick = { viewModel.findDuplicates(MeterField.fromKey(fieldKey) ?: MeterField.METER, importId) },
           modifier = Modifier.fillMaxWidth(),
           enabled = !state.busy && state.imports.isNotEmpty(),
-        ) { Text(stringResource(R.string.meter_db_duplicates_action)) }
+        ) { Text(stringResource(R.string.meterdb_duplicates_action)) }
         if (state.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
       }
     }
@@ -563,20 +563,20 @@ private fun LazyListScope.duplicatesSection(state: MeterDatabaseUiState, viewMod
   val report = state.duplicates ?: return
   item {
     Text(
-      if (report.totalGroups == 0) stringResource(R.string.meter_db_duplicates_none)
-      else stringResource(R.string.meter_db_duplicates_count, report.totalGroups, report.groups.size),
+      if (report.totalGroups == 0) stringResource(R.string.meterdb_duplicates_none)
+      else stringResource(R.string.meterdb_duplicates_count, report.totalGroups, report.groups.size),
       style = SunType.Label,
     )
   }
   items(report.groups, key = { "dup-" + it.value + "-" + (it.rows.firstOrNull()?.rowId ?: 0) }) { group ->
     SunCard(Modifier.fillMaxWidth()) {
       Column(Modifier.fillMaxWidth().padding(Sun.S12), verticalArrangement = Arrangement.spacedBy(Sun.S4)) {
-        Text(stringResource(R.string.meter_db_duplicate_value, group.value, group.rows.size), style = SunType.Label)
+        Text(stringResource(R.string.meterdb_duplicate_value, group.value, group.rows.size), style = SunType.Label)
         if (group.conflicts.isEmpty()) {
-          Text(stringResource(R.string.meter_db_duplicate_same), style = SunType.Caption, color = MaterialTheme.colorScheme.onSurfaceVariant)
+          Text(stringResource(R.string.meterdb_duplicate_same), style = SunType.Caption, color = MaterialTheme.colorScheme.onSurfaceVariant)
         } else {
           Text(
-            stringResource(R.string.meter_db_duplicate_conflicts, group.conflicts.map { stringResource(fieldLabel(it)) }.joinToString(" · ")),
+            stringResource(R.string.meterdb_duplicate_conflicts, group.conflicts.map { stringResource(fieldLabel(it)) }.joinToString(" · ")),
             style = SunType.CaptionBold,
             color = MaterialTheme.colorScheme.error,
           )
@@ -593,7 +593,7 @@ private fun LazyListScope.duplicatesSection(state: MeterDatabaseUiState, viewMod
 private fun RowSummary(record: MeterRowRecord, highlight: List<MeterField>) {
   Column(Modifier.fillMaxWidth().padding(vertical = Sun.S4)) {
     Text(
-      stringResource(R.string.meter_db_record_location, record.sourceName, record.sheetName, record.rowNumber),
+      stringResource(R.string.meterdb_record_location, record.sourceName, record.sheetName, record.rowNumber),
       style = SunType.Caption,
       color = MaterialTheme.colorScheme.primary,
     )
@@ -601,7 +601,7 @@ private fun RowSummary(record: MeterRowRecord, highlight: List<MeterField>) {
     for (f in fields) {
       val v = record.valueOf(f) ?: continue
       Text(
-        stringResource(R.string.meter_db_cell_value, stringResource(fieldLabel(f)), v),
+        stringResource(R.string.meterdb_cell_value, stringResource(fieldLabel(f)), v),
         style = if (f in highlight) SunType.CaptionBold else SunType.Caption,
       )
     }
@@ -618,13 +618,13 @@ private fun LazyListScope.compareSection(state: MeterDatabaseUiState, viewModel:
     var fieldKey by rememberSaveable { mutableStateOf(MeterField.METER.key) }
     SunCard(Modifier.fillMaxWidth()) {
       Column(Modifier.fillMaxWidth().padding(Sun.S16), verticalArrangement = Arrangement.spacedBy(Sun.S8)) {
-        Text(stringResource(R.string.meter_db_compare_hint), style = SunType.Body, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(R.string.meterdb_compare_hint), style = SunType.Body, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (state.imports.size < 2) {
-          Text(stringResource(R.string.meter_db_compare_need_two), style = SunType.Body, color = MaterialTheme.colorScheme.error)
+          Text(stringResource(R.string.meterdb_compare_need_two), style = SunType.Body, color = MaterialTheme.colorScheme.error)
         }
-        FilePicker(state.imports, first, allowAll = false, label = R.string.meter_db_compare_first) { first = it }
-        FilePicker(state.imports, second, allowAll = false, label = R.string.meter_db_compare_second) { second = it }
-        Text(stringResource(R.string.meter_db_compare_by), style = SunType.CaptionBold)
+        FilePicker(state.imports, first, allowAll = false, label = R.string.meterdb_compare_first) { first = it }
+        FilePicker(state.imports, second, allowAll = false, label = R.string.meterdb_compare_second) { second = it }
+        Text(stringResource(R.string.meterdb_compare_by), style = SunType.CaptionBold)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(Sun.S8)) {
           for (f in listOf(MeterField.METER, MeterField.CONTRACT, MeterField.CUSTOMER)) {
             FilterChip(selected = fieldKey == f.key, onClick = { fieldKey = f.key }, label = { Text(stringResource(fieldLabel(f))) })
@@ -636,7 +636,7 @@ private fun LazyListScope.compareSection(state: MeterDatabaseUiState, viewModel:
           onClick = { if (a != null && b != null) viewModel.compare(a, b, MeterField.fromKey(fieldKey) ?: MeterField.METER) },
           modifier = Modifier.fillMaxWidth(),
           enabled = !state.busy && a != null && b != null && a != b,
-        ) { Text(stringResource(R.string.meter_db_compare_action)) }
+        ) { Text(stringResource(R.string.meterdb_compare_action)) }
         if (state.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
       }
     }
@@ -645,20 +645,20 @@ private fun LazyListScope.compareSection(state: MeterDatabaseUiState, viewModel:
   item {
     SunCard(Modifier.fillMaxWidth()) {
       Column(Modifier.fillMaxWidth().padding(Sun.S16), verticalArrangement = Arrangement.spacedBy(Sun.S4)) {
-        Text(stringResource(R.string.meter_db_compare_only_first, report.onlyInFirst), style = SunType.Body)
-        Text(stringResource(R.string.meter_db_compare_only_second, report.onlyInSecond), style = SunType.Body)
-        Text(stringResource(R.string.meter_db_compare_changed, report.changed), style = SunType.Label, color = MaterialTheme.colorScheme.error)
-        Text(stringResource(R.string.meter_db_compare_unchanged, report.unchanged), style = SunType.Body)
+        Text(stringResource(R.string.meterdb_compare_only_first, report.onlyInFirst), style = SunType.Body)
+        Text(stringResource(R.string.meterdb_compare_only_second, report.onlyInSecond), style = SunType.Body)
+        Text(stringResource(R.string.meterdb_compare_changed, report.changed), style = SunType.Label, color = MaterialTheme.colorScheme.error)
+        Text(stringResource(R.string.meterdb_compare_unchanged, report.unchanged), style = SunType.Body)
       }
     }
   }
   if (report.changedSamples.isNotEmpty()) {
-    item { Text(stringResource(R.string.meter_db_compare_changed_title), style = SunType.Label) }
+    item { Text(stringResource(R.string.meterdb_compare_changed_title), style = SunType.Label) }
     items(report.changedSamples, key = { "chg-" + it.before.rowId + "-" + it.after.rowId }) { change ->
       SunCard(Modifier.fillMaxWidth()) {
         Column(Modifier.fillMaxWidth().padding(Sun.S12), verticalArrangement = Arrangement.spacedBy(Sun.S4)) {
           Text(
-            stringResource(R.string.meter_db_duplicate_conflicts, change.fields.map { stringResource(fieldLabel(it)) }.joinToString(" · ")),
+            stringResource(R.string.meterdb_duplicate_conflicts, change.fields.map { stringResource(fieldLabel(it)) }.joinToString(" · ")),
             style = SunType.CaptionBold,
             color = MaterialTheme.colorScheme.error,
           )
@@ -670,11 +670,11 @@ private fun LazyListScope.compareSection(state: MeterDatabaseUiState, viewModel:
     }
   }
   if (report.onlyInFirstSamples.isNotEmpty()) {
-    item { Text(stringResource(R.string.meter_db_compare_only_first_title), style = SunType.Label) }
+    item { Text(stringResource(R.string.meterdb_compare_only_first_title), style = SunType.Label) }
     items(report.onlyInFirstSamples, key = { "a-" + it.rowId }) { RecordCard(it) }
   }
   if (report.onlyInSecondSamples.isNotEmpty()) {
-    item { Text(stringResource(R.string.meter_db_compare_only_second_title), style = SunType.Label) }
+    item { Text(stringResource(R.string.meterdb_compare_only_second_title), style = SunType.Label) }
     items(report.onlyInSecondSamples, key = { "b-" + it.rowId }) { RecordCard(it) }
   }
 }
