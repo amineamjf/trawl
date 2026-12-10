@@ -195,9 +195,14 @@ class MeterWorkbookStore(private val db: Db) {
       """.trimIndent(),
     )
     // Words of each row's text cells (names, addresses, types), for "contains" searches without scanning every cell.
-    db.exec(
-      "CREATE VIRTUAL TABLE meter_rows_fts USING fts5(body, content='', contentless_delete=1, tokenize='unicode61 remove_diacritics 2')",
-    )
+    try {
+      // Contentless (SQLite 3.43+): the words are indexed but not stored a second time.
+      db.exec(
+        "CREATE VIRTUAL TABLE meter_rows_fts USING fts5(body, content='', contentless_delete=1, tokenize='unicode61 remove_diacritics 2')",
+      )
+    } catch (e: Exception) {
+      db.exec("CREATE VIRTUAL TABLE meter_rows_fts USING fts5(body, tokenize='unicode61 remove_diacritics 2')")
+    }
     db.exec("CREATE INDEX meter_cells_key ON meter_cells(value_key)")
     db.exec("CREATE INDEX meter_columns_field ON meter_columns(field, sheet_id, column_index)")
     db.exec("CREATE INDEX meter_columns_name ON meter_columns(name_key)")

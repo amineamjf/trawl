@@ -79,4 +79,44 @@ class StructuredXlsxReaderTest {
     assertTrue(result.truncated)
     assertEquals(2, result.sheets.single().rows.single().cells.size)
   }
+
+  @Test fun infersReferencesThatSomeExportersOmit() {
+    val file = workbook(
+      """<row><c t="inlineStr"><is><t>a</t></is></c><c t="inlineStr"><is><t>b</t></is></c></row>
+        <row><c r="C2" t="inlineStr"><is><t>c</t></is></c><c t="inlineStr"><is><t>d</t></is></c></row>""",
+    )
+    val rows = StructuredXlsxReader.read(file, parser).sheets.single().rows
+    assertEquals(listOf(1, 2), rows.map { it.rowNumber })
+    assertEquals(listOf("A1", "B1"), rows[0].cells.map { it.address })
+    assertEquals(listOf("C2", "D2"), rows[1].cells.map { it.address })
+  }
+
+  @Test fun anExpansionCapGivesAPartialResultNotAFailure() {
+    val big = (1..2000).joinToString("") { """<row r="$it"><c r="A$it" t="inlineStr"><is><t>meter $it</t></is></c></row>""" }
+    val file = workbook(big)
+    val tiny = StructuredXlsxReader.Limits(maxEntryBytes = 4096)
+    val result = StructuredXlsxReader.read(file, parser, limits = tiny)
+    assertTrue(result.truncated)
+    val rows = result.sheets.single().rows
+    assertTrue(rows.isNotEmpty() && rows.size < 2000)
+  }
+
+  @Test fun sharedStringsCanLiveOutsideTheHeap() {
+    val stored = HashMap<Int, String>()
+    val table = object : SharedStringTable {
+      override fun add(value: String) { stored[stored.size] = value }
+      override fun get(index: Int): String? = stored[index]
+    }
+    val file = workbook("""<row r="1"><c r="A1" t="s"><v>2</v></c></row>""")
+    val row = StructuredXlsxReader.read(file, parser, sharedStrings = table).sheets.single().rows.single()
+    assertEquals("Amine", row.cells.single().value)
+    assertEquals(3, stored.size)
+  }
+
+  @Test fun columnLettersRoundTrip() {
+    for (i in listOf(0, 25, 26, 51, 701, 702, 16383)) {
+      assertEquals(i, StructuredXlsxReader.columnIndex(StructuredXlsxReader.columnName(i) + "1"))
+    }
+    assertEquals("XFD", StructuredXlsxReader.columnName(16383))
+  }
 }
