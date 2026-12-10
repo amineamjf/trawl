@@ -42,11 +42,26 @@ class Db(val connection: SQLiteConnection) {
     }
   }
 
-  inner class Prepared internal constructor(private val statement: SQLiteStatement) {
+  /** A prepared statement the caller keeps and must [Prepared.close] (for one owned by a longer-lived object). */
+  fun prepared(sql: String): Prepared = Prepared(connection.prepare(sql))
+
+  inner class Prepared internal constructor(private val statement: SQLiteStatement) : AutoCloseable {
+    override fun close() = statement.close()
+
     fun run(vararg args: Any?) {
       bind(statement, args)
       try {
         statement.step()
+      } finally {
+        statement.reset()
+      }
+    }
+
+    /** Runs the statement as a query and returns column 0 of the first row as text (null when no row or NULL). */
+    fun text(vararg args: Any?): String? {
+      bind(statement, args)
+      try {
+        return if (statement.step() && !statement.isNull(0)) statement.getText(0) else null
       } finally {
         statement.reset()
       }
