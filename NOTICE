@@ -1,0 +1,4 @@
+Amin AI Search
+
+Includes code adapted from Trawl (https://github.com/Crane-AI-Labs/trawl), Copyright Crane AI Labs, licensed under the Apache License 2.0:
+Db.kt, parts of the XLSX reader helpers, and the build configuration.

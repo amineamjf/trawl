@@ -56,7 +56,7 @@ class InMemorySharedStrings : SharedStringTable {
  * one at a time, so with `collectRows = false` memory use does not grow with the size of the workbook.
  */
 object StructuredXlsxReader {
-  /** Safety limits. [DEFAULT] matches Trawl's search extraction; [LARGE_IMPORT] is for the meter database (files up to ~100 MB). */
+  /** Safety limits. [DEFAULT] matches Trawl's search extraction; [LARGE_IMPORT] is for database imports of any size the phone can hold. */
   data class Limits(
     val maxFileBytes: Long = ExtractLimits.MAX_FILE_BYTES,
     val maxEntryBytes: Long = ExtractLimits.MAX_ENTRY_BYTES,
@@ -67,7 +67,8 @@ object StructuredXlsxReader {
       val DEFAULT = Limits()
       /** A 100 MB workbook commonly expands to 1–2 GB of XML; the caps stay finite so a zip bomb still stops. */
       val LARGE_IMPORT = Limits(
-        maxFileBytes = 200L * 1024 * 1024,
+        // The real limit for a big import is free storage (checked by the app before copying), not a fixed size.
+        maxFileBytes = 4L * 1024 * 1024 * 1024,
         maxEntryBytes = 6L * 1024 * 1024 * 1024,
         maxArchiveBytes = 8L * 1024 * 1024 * 1024,
         maxSharedStringChars = 1_500_000_000L,

@@ -224,7 +224,7 @@ class MeterWorkbookStore(private val db: Db) {
     newParser: () -> XmlPullParser,
     tick: () -> Unit = {},
     headerRowNumber: Int? = null,
-    maxCells: Int = 50_000_000,
+    maxCells: Int = Int.MAX_VALUE,
     maxChars: Int = Int.MAX_VALUE,
     limits: StructuredXlsxReader.Limits = StructuredXlsxReader.Limits.LARGE_IMPORT,
     onProgress: (rows: Int) -> Unit = {},
