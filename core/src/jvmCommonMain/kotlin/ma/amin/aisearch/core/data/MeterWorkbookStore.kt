@@ -1,5 +1,6 @@
 package ma.amin.aisearch.core.data
 
+import ma.amin.aisearch.core.xlsx.CsvReader
 import ma.amin.aisearch.core.xlsx.SharedStringTable
 import ma.amin.aisearch.core.xlsx.StructuredXlsxReader
 import ma.amin.aisearch.core.xlsx.StructuredXlsxRow
@@ -228,9 +229,56 @@ class MeterWorkbookStore(private val db: Db) {
     limits: StructuredXlsxReader.Limits = StructuredXlsxReader.Limits.LARGE_IMPORT,
     onProgress: (rows: Int) -> Unit = {},
   ): MeterImportResult {
+    require(maxCells > 0 && maxChars > 0) { "import limits must be positive" }
+    return importRows(file, sourceKey, sourceName, importedAtMs, tick, headerRowNumber, onProgress) { onSheet, onRow, shared ->
+      StructuredXlsxReader.read(
+        file = file,
+        newParser = newParser,
+        tick = tick,
+        maxCells = maxCells,
+        maxChars = maxChars,
+        maxTotalChars = Long.MAX_VALUE,
+        collectRows = false,
+        limits = limits,
+        sharedStrings = shared,
+        onSheet = onSheet,
+        onRow = { _, row -> onRow(row) },
+      ).truncated
+    }
+  }
+
+  /** Imports a CSV/TSV/semicolon file (delimiter and encoding detected) the same way as one worksheet of a workbook. */
+  fun importCsv(
+    file: File,
+    sourceKey: String,
+    sourceName: String = file.name,
+    importedAtMs: Long = System.currentTimeMillis(),
+    tick: () -> Unit = {},
+    headerRowNumber: Int? = null,
+    onProgress: (rows: Int) -> Unit = {},
+  ): MeterImportResult =
+    importRows(file, sourceKey, sourceName, importedAtMs, tick, headerRowNumber, onProgress) { onSheet, onRow, _ ->
+      onSheet(sourceName.substringBeforeLast('.').ifBlank { "CSV" }, 0)
+      CsvReader.read(file, tick) { row -> onRow(row) }
+      false
+    }
+
+  /**
+   * The import itself, whatever the format: [read] calls onSheet for each sheet and onRow for each of its rows, and returns
+   * whether a safety limit cut the read short. One transaction: a cancel or crash leaves the database as it was.
+   */
+  private fun importRows(
+    file: File,
+    sourceKey: String,
+    sourceName: String,
+    importedAtMs: Long,
+    tick: () -> Unit,
+    headerRowNumber: Int?,
+    onProgress: (rows: Int) -> Unit,
+    read: (onSheet: (String, Int) -> Unit, onRow: (StructuredXlsxRow) -> Unit, shared: SharedStringTable) -> Boolean,
+  ): MeterImportResult {
     require(sourceKey.isNotBlank()) { "sourceKey must not be blank" }
     require(headerRowNumber == null || headerRowNumber > 0) { "headerRowNumber must be positive" }
-    require(maxCells > 0 && maxChars > 0) { "import limits must be positive" }
 
     return db.transaction {
       ensureSchema()
@@ -293,23 +341,14 @@ class MeterWorkbookStore(private val db: Db) {
                   sheet = null
                 }
 
-                val result = StructuredXlsxReader.read(
-                  file = file,
-                  newParser = newParser,
-                  tick = tick,
-                  maxCells = maxCells,
-                  maxChars = maxChars,
-                  maxTotalChars = Long.MAX_VALUE,
-                  collectRows = false,
-                  limits = limits,
-                  sharedStrings = shared,
-                  onSheet = { sheetName, ordinal ->
+                val truncated = read(
+                  { sheetName, ordinal ->
                     finishSheet()
                     db.run("INSERT INTO meter_sheets(import_id, name, ordinal) VALUES(?, ?, ?)", importId, sheetName, ordinal)
                     sheet = SheetWriter(db.lastInsertId(), sheetName)
                     sheetCount++
                   },
-                  onRow = { _, row ->
+                  { row ->
                     val state = sheet ?: error("worksheet was not initialized")
                     if (state.decided) {
                       writeRow(state, row, if (row.rowNumber == state.headerRow) ROW_HEADER else ROW_DATA)
@@ -320,15 +359,16 @@ class MeterWorkbookStore(private val db: Db) {
                       }
                     }
                   },
+                  shared,
                 )
                 finishSheet()
-                result
+                truncated
               }
             }
           }
         }
 
-        val complete = !parsed.truncated
+        val complete = !parsed
         db.run(
           """
           UPDATE meter_imports SET status = ?, sheet_count = ?, row_count = ?, cell_count = ?, first_row_id = ?, last_row_id = ?
@@ -419,12 +459,7 @@ class MeterWorkbookStore(private val db: Db) {
       when (query.mode) {
         MeterMatchMode.EXACT -> {
           // A number typed with or without its leading zeros ("000123" / "123") finds a cell stored either way.
-          val variants = LinkedHashSet<String>()
-          variants += needle
-          if (MeterText.isAllDigits(needle)) {
-            val stripped = needle.trimStart('0').ifEmpty { "0" }
-            variants += stripped
-          }
+          val variants = MeterText.numberVariants(needle)
           sql.append("c.value_key IN (").append(variants.joinToString(",") { "?" }).append(")")
           args.addAll(variants)
         }
@@ -755,12 +790,15 @@ class MeterWorkbookStore(private val db: Db) {
       val header = if (forced != null) pending.firstOrNull { it.rowNumber == forced } else detectHeader(pending)
       headerRow = header?.rowNumber ?: forced
       if (header != null) {
+        // One column per field in a sheet: a second "type" column ("Calibre" after "Type") keeps its own name instead.
+        val assigned = HashSet<MeterField>()
         for (cell in header.cells) {
           val index = cell.columnIndex
           val name = cell.value.trim()
           if (index < 0 || name.isEmpty()) continue
           known.add(index)
-          insertColumn.run(sheetId, index, name, MeterText.key(name), MeterField.detect(name)?.key)
+          val field = MeterField.detect(name)?.takeIf { assigned.add(it) }
+          insertColumn.run(sheetId, index, name, MeterText.key(name), field?.key)
         }
       }
       decided = true

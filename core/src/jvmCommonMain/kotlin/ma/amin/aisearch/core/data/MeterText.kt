@@ -32,6 +32,47 @@ object MeterText {
 
   fun isAllDigits(value: String): Boolean = value.isNotEmpty() && value.all { it in '0'..'9' }
 
+  /**
+   * The keys a number may be stored under: as typed, without leading zeros, and for Moroccan-style phone numbers the
+   * national (06...), bare (6...) and international (2126...) forms, so "0612345678" finds "+212 6 12 34 56 78".
+   */
+  fun numberVariants(key: String): Set<String> {
+    if (!isAllDigits(key)) return setOf(key)
+    val out = LinkedHashSet<String>()
+    out += key
+    val stripped = key.trimStart('0').ifEmpty { "0" }
+    out += stripped
+    // "123" also finds "000123": the same number stored with leading zeros (up to 16 digits in all).
+    for (zeros in 1..(16 - stripped.length).coerceAtMost(12)) out += "0".repeat(zeros) + stripped
+    val national = when {
+      key.startsWith("00212") && key.length == 14 -> key.substring(5)
+      key.startsWith("212") && key.length == 12 -> key.substring(3)
+      key.startsWith("0") && key.length == 10 -> key.substring(1)
+      else -> null
+    }
+    if (national != null) {
+      out += national
+      out += "0$national"
+      out += "212$national"
+      out += "00212$national"
+    }
+    return out
+  }
+
+  /** The value as a number when it is one ("1 250,5" → 1250.5), else null. */
+  fun number(value: String): Double? {
+    val t = buildString { for (ch in fold(value)) if (ch != ' ' && ch != '\u00A0') append(ch) }
+    if (t.isEmpty() || t.length > 30) return null
+    val normalized = if (t.count { it == ',' } == 1 && '.' !in t) t.replace(',', '.') else t.replace(",", "")
+    return normalized.toDoubleOrNull()
+  }
+
+  /** Tokens of folded text (letters and digits runs). */
+  fun tokens(value: String): List<String> = words(value).split(' ').filter { it.isNotEmpty() }
+
+  /** Folded text: Arabic-Indic digits, letter variants, case and accents folded; everything else kept. */
+  fun foldText(value: String): String = fold(value)
+
   /** True when a cell holds a number rather than words (used to tell a header row from a data row). */
   fun looksNumeric(value: String): Boolean {
     val k = key(value)
@@ -79,6 +120,8 @@ enum class MeterField(val key: String) {
   METER("meter"),
   CONTRACT("contract"),
   CUSTOMER("customer"),
+  PHONE("phone"),
+  ID_NUMBER("id_number"),
   ADDRESS("address"),
   REGION("region"),
   METER_TYPE("meter_type");
@@ -97,6 +140,8 @@ enum class MeterField(val key: String) {
         "type", "نوع", "calibre", "عيار", "marque", "modele", "model", "phase", "technolog", "specification", "مواصفات",
         "puissance", "قدره", "amperage", "tension",
       ),
+      PHONE to listOf("telephone", "phone", "gsm", "mobile", "portable", "هاتف", "جوال", "محمول", "tel", "fixe"),
+      ID_NUMBER to listOf("cin", "cni", "identite", "بطاقه", "التعريف", "passeport", "passport", "nationalid"),
       METER to listOf("compteur", "عداد", "meter", "cpt", "nserie", "numeroserie", "serial"),
       CONTRACT to listOf("contrat", "contract", "عقد", "police", "abonnement", "اشتراك"),
       ADDRESS to listOf("adresse", "address", "عنوان", "rue", "زنقه", "شارع"),
@@ -109,6 +154,8 @@ enum class MeterField(val key: String) {
       ),
     )
 
+    private val PREFIX_ONLY = setOf("tel", "cin", "cni", "fixe")
+
     /** The field a header names, or null for any other column. */
     fun detect(header: String): MeterField? {
       val k = MeterText.key(header)
@@ -117,8 +164,12 @@ enum class MeterField(val key: String) {
       if (NOT_A_FIELD.any { k.contains(it) }) return null
       for ((field, words) in RULES) {
         for (w in words) {
-          // Two-letter Arabic words ("حي") only as the whole header, so they do not fire inside longer words.
-          if (w.length <= 2) { if (k == w || k == "ال$w") return field } else if (k.contains(w)) return field
+          // Short words ("حي", "tel", "cin") only as the whole header or its start, so they do not fire inside longer words.
+          when {
+            w.length <= 2 -> if (k == w || k == "ال$w") return field
+            w in PREFIX_ONLY -> if (k.startsWith(w)) return field
+            k.contains(w) -> return field
+          }
         }
       }
       return null
