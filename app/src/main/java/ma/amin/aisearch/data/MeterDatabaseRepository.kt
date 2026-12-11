@@ -1,11 +1,11 @@
-package com.craneai.findr.meter
+package ma.amin.aisearch.data
 
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
 import android.util.Xml
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
-import com.craneai.findr.index.Db
+import ma.amin.aisearch.core.db.Db
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException

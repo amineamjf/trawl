@@ -1,9 +1,9 @@
-package com.craneai.findr.extract
+package ma.amin.aisearch.core.xlsx
 
-import com.craneai.findr.extract.ZipFixtures.R
-import com.craneai.findr.extract.ZipFixtures.SS
-import com.craneai.findr.extract.ZipFixtures.parser
-import com.craneai.findr.extract.ZipFixtures.zip
+import ma.amin.aisearch.core.xlsx.ZipFixtures.R
+import ma.amin.aisearch.core.xlsx.ZipFixtures.SS
+import ma.amin.aisearch.core.xlsx.ZipFixtures.parser
+import ma.amin.aisearch.core.xlsx.ZipFixtures.zip
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

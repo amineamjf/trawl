@@ -1,4 +1,4 @@
-package com.craneai.findr.extract
+package ma.amin.aisearch.core.xlsx
 
 import java.io.File
 import java.io.FilterInputStream
@@ -278,7 +278,7 @@ object StructuredXlsxReader {
           val id = p.getAttributeValue(null, "Id")
           val target = p.getAttributeValue(null, "Target")
           if (!id.isNullOrBlank() && !target.isNullOrBlank()) {
-            result[id] = OfficeText.resolvePath("xl", target)
+            result[id] = resolvePath("xl", target)
           }
         }
         event = p.next()
@@ -381,7 +381,7 @@ object StructuredXlsxReader {
 }
 
 /**
- * Same zip-bomb guard as Trawl's [Archive], but with caps the caller chooses: a 100 MB meter workbook can expand
+ * A zip-bomb guard like Trawl's archive reader, but with caps the caller chooses: a 100 MB meter workbook can expand
  * past Trawl's search-extraction caps, which stay unchanged. Hitting a cap reads as end-of-file and sets [hitLimit].
  */
 private class XlsxArchive(private val zip: ZipFile, private val maxEntryBytes: Long, maxArchiveBytes: Long) {

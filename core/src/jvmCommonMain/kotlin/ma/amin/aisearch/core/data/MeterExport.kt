@@ -1,6 +1,6 @@
-package com.craneai.findr.meter
+package ma.amin.aisearch.core.data
 
-import com.craneai.findr.extract.StructuredXlsxReader
+import ma.amin.aisearch.core.xlsx.StructuredXlsxReader
 import java.io.OutputStream
 import java.io.OutputStreamWriter
 import java.util.zip.ZipEntry

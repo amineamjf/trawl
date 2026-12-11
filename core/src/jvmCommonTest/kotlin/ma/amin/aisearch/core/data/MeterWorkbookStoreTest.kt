@@ -1,8 +1,8 @@
-package com.craneai.findr.meter
+package ma.amin.aisearch.core.data
 
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
-import com.craneai.findr.extract.ZipFixtures
-import com.craneai.findr.index.Db
+import ma.amin.aisearch.core.xlsx.ZipFixtures
+import ma.amin.aisearch.core.db.Db
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.nio.file.Files

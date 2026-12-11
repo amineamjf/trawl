@@ -1,4 +1,4 @@
-package com.craneai.findr.meter
+package ma.amin.aisearch.ui
 
 import android.net.Uri
 import androidx.lifecycle.ViewModel

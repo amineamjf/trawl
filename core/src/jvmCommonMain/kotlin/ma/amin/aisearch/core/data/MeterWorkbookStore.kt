@@ -1,9 +1,9 @@
-package com.craneai.findr.meter
+package ma.amin.aisearch.core.data
 
-import com.craneai.findr.extract.SharedStringTable
-import com.craneai.findr.extract.StructuredXlsxReader
-import com.craneai.findr.extract.StructuredXlsxRow
-import com.craneai.findr.index.Db
+import ma.amin.aisearch.core.xlsx.SharedStringTable
+import ma.amin.aisearch.core.xlsx.StructuredXlsxReader
+import ma.amin.aisearch.core.xlsx.StructuredXlsxRow
+import ma.amin.aisearch.core.db.Db
 import java.io.File
 import org.xmlpull.v1.XmlPullParser
 

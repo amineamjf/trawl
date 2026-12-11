@@ -1,4 +1,4 @@
-package com.craneai.findr.meter
+package ma.amin.aisearch.core.data
 
 /**
  * Text rules shared by import and search, so a value is always compared the way it was stored.
